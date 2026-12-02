@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Aprende+ | Conoce hoy, acompaña siempre</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23157F6E'/%3E%3Cpath d='M50 50C41 44 29 43 18 46V76C29 73 41 74 50 80Z M50 50C59 44 71 43 82 46V76C71 73 59 74 50 80Z' fill='white'/%3E%3Crect x='46' y='14' width='8' height='26' rx='3' fill='%23F5A524'/%3E%3Crect x='37' y='23' width='26' height='8' rx='3' fill='%23F5A524'/%3E%3C/svg%3E">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = { darkMode: 'class' };
+</script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<style>
+  html { color-scheme: light; transition: font-size .15s ease; }
+  html.dark { color-scheme: dark; }
+  body { margin: 0; -webkit-tap-highlight-color: transparent; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes pop { 0% { transform: scale(.92); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+  .fade-up { animation: fadeUp .3s ease both; }
+  .slide-in { animation: slideIn .25s ease both; }
+  .pop { animation: pop .35s ease both; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .2; } 40% { opacity: 1; } }
+  .dot1, .dot2, .dot3 { animation: blink 1.2s infinite; }
+  .dot2 { animation-delay: .2s; }
+  .dot3 { animation-delay: .4s; }
+
+  /* Reducción de animaciones */
+  .reduce-motion *, .reduce-motion .fade-up, .reduce-motion .slide-in, .reduce-motion .pop {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* Alto contraste */
+  .hc .ap-card { border: 2px solid #0f172a !important; box-shadow: none !important; }
+  .dark.hc .ap-card { border-color: #f8fafc !important; }
+  .hc .text-slate-400, .hc .text-slate-500, .hc .text-slate-600 { color: #0f172a !important; }
+  .dark.hc .text-slate-400, .dark.hc .text-slate-500, .dark.hc .text-slate-600 { color: #f8fafc !important; }
+  .hc .text-indigo-700, .hc .text-indigo-600 { color: #312e81 !important; }
+  .dark.hc .text-indigo-700, .dark.hc .text-indigo-600, .dark.hc .text-indigo-300, .dark.hc .text-indigo-400 { color: #c7d2fe !important; }
+  .hc .text-amber-600, .hc .text-amber-700 { color: #78350f !important; }
+  .dark.hc .text-amber-600, .dark.hc .text-amber-700, .dark.hc .text-amber-300 { color: #fde68a !important; }
+  .hc .text-emerald-600, .hc .text-emerald-700 { color: #064e3b !important; }
+  .dark.hc .text-emerald-600, .dark.hc .text-emerald-700, .dark.hc .text-emerald-300 { color: #a7f3d0 !important; }
+  .hc .ap-nav { border-top: 3px solid #0f172a !important; }
+  .dark.hc .ap-nav { border-top-color: #f8fafc !important; }
+  .hc .ap-box { border: 2px solid #0f172a !important; }
+  .dark.hc .ap-box { border-color: #f8fafc !important; }
+  .hc p, .hc span, .hc h1, .hc h2, .hc h3 { font-weight: 600; }
+  .hc *:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+  /* Botones y chips táctiles mínimo 44px */
+  .touch-target { min-height: 44px; min-width: 44px; }
+</style>
+</head>
+
+<body class="bg-slate-200 dark:bg-slate-950">
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useMemo } = React;
+
+/* =====================================================
+   ICONOS (SVG Inline Estilo Lucide)
+   ===================================================== */
+const ICONS = {
+  tiktok: '<path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/>',
+  instagram: '<rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+  external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  crown: '<path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/>',
+  card: '<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>',
+  arrowUp: '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+  checkCircle: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  clipboard: '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+  trend: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+  sparkles: '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
+  home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  chat: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+  bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  camera: '<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/>',
+  arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  arrowLeft: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  checkCheck: '<path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/>',
+  send: '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  zoomIn: '<circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="11" x2="11" y1="8" y2="14"/><line x1="8" x2="14" y1="11" y2="11"/>',
+  zoomOut: '<circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="8" x2="14" y1="11" y2="11"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  book: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+  calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  type: '<polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/>',
+  contrast: '<circle cx="12" cy="12" r="10"/><path d="M12 18a6 6 0 0 0 0-12v12z"/>',
+  cap: '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+  chevronDown: '<path d="m6 9 6 6 6-6"/>',
+  chevronUp: '<path d="m18 15-6-6-6 6"/>',
+  help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" x2="12.01" y1="17" y2="17"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="10.68" y2="6.32"/><line x1="15.41" x2="8.59" y1="17.68" y2="13.32"/>',
+  paperclip: '<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  quote: '<path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h3c0 1-1 2-2 3s-2 1.5-2 3zm11 0c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h3c0 1-1 2-2 3s-2 1.5-2 3z"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+  mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+  inbox: '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+  trendUp: '<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>',
+  trendDown: '<polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/>',
+  minus: '<line x1="5" x2="19" y1="12" y2="12"/>',
+  bulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1.3.5 2.6 1.5 3.5.8.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>'
+};
+
+function Icon({ name, size = 20, className = '', strokeWidth = 2 }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+      dangerouslySetInnerHTML={{ __html: ICONS[name] || '' }}
+    />
+  );
+}
+
+/* =====================================================
+   UTILIDADES Y DATOS GLOBALIZADOS
+   ===================================================== */
+const RU = (g, n) => `https://randomuser.me/api/portraits/${g}/${n}.jpg`;
+const DB = (seed) => `https://api.dicebear.com/7.x/adventurer/svg?seed=${seed}&backgroundColor=c7d2fe,d1fae5,fde68a`;
+
+const STUDENT_PHOTO = { mateo: DB('MateoQuispe'), sofia: DB('SofiaQuispe') };
+const TEACHER_PHOTO = { adebayo: RU('men', 32), rios: RU('men', 45), paredes: RU('women', 68), delgado: RU('women', 44) };
+
+const FL = (tags, n) => `https://loremflickr.com/800/600/${tags}?lock=${n}`;
+const ACT_PHOTO = {
+  'Control de Lectura': 'https://files.pucp.education/puntoedu/wp-content/uploads/2021/02/23021506/estudiar-para-parciales-009.jpg',
+  'Folleto sobre el Agua': 'https://i.pinimg.com/1200x/cd/06/b6/cd06b65897afdbf929938f4f6e4d6cc5.jpg',
+  'Resolución de Problemas': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQhDcSTFZnUX_ezjd2DLVESBUIQowqpYSsfYLQtkpi47SAAwClOhFFmRIwW&s=10',
+  'Dibujo de Ecosistemas': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTQ7qgKKgDrE-JWCpQcLhawbfCT6BUFX7OvOcc90-eAm8JxGKeLT1Fkg8Ff&s=10',
+  'Collage de las Vocales': FL('child,drawing,classroom', 25),
+  'Conteo con Semillas': FL('children,counting,math', 26),
+  'Mi Familia en Dibujos': FL('child,drawing,family', 27)
+};
+const actPhoto = (title, orig) => ACT_PHOTO[title] || orig;
+
+const nowTime = () => new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: false });
+
+const CARD = 'ap-card rounded-3xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 shadow-sm';
+
+const STUDENTS = [
+  {
+    id: 'mateo',
+    name: 'Mateo Quispe',
+    initials: 'MQ',
+    grade: '4to Primaria - Sección A',
+    level: 'Logro Esperado (A)',
+    tone: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-200',
+    hasRisk: true,
+    riskMsg: 'Requiere refuerzo urgente en Matemática (Multiplicación de 2 cifras).',
+    last: {
+      subject: 'Comunicación',
+      activity: 'Control de Lectura',
+      title: 'Control de Lectura - Comprensión',
+      grade: 'A',
+      gradeLabel: 'Logro Esperado',
+      date: '08 de Septiembre',
+      teacher: 'Prof. John Adebayo',
+      obs: 'Muy buena comprensión de lectura y vocabulario.',
+      detail: 'Mateo leyó el texto "La ruta del agua" con buena entonación y respondió correctamente 9 de 10 preguntas. Destaca por usar vocabulario nuevo. Se sugiere subrayar ideas principales antes de responder.',
+      img: actPhoto('Control de Lectura'),
+      history: [
+        { date: '15 Ago', grade: 'B', label: 'En proceso' },
+        { date: '22 Ago', grade: 'A', label: 'Logro Esperado' },
+        { date: '01 Sep', grade: 'A', label: 'Logro Esperado' },
+        { date: '08 Sep', grade: 'A', label: 'Logro Esperado' }
+      ],
+      rubric: [
+        { criterion: 'Comprensión de lectura', level: 'AD', label: 'Sobresaliente' },
+        { criterion: 'Vocabulario aplicado', level: 'A', label: 'Logrado' },
+        { criterion: 'Fluidez y entonación', level: 'A', label: 'Logrado' }
+      ]
+    },
+    alert: {
+      subject: 'Matemática',
+      topic: 'Multiplicación de 2 cifras',
+      rec: 'Repasar ejercicios prácticos del libro en casa (páginas 42 a 45) para afianzar el acarreo en las operaciones.',
+      when: 'Sugerido para practicar este fin de semana'
+    },
+    evidences: [
+      { id: 1, date: '08 Sep', title: 'Folleto sobre el Agua', area: 'Ciencia y Tech', teacher: 'Prof. L. Paredes', desc: 'Presentación grupal sobre el cuidado del agua.', img: actPhoto('Folleto sobre el Agua') },
+      { id: 2, date: '06 Sep', title: 'Resolución de Problemas', area: 'Matemática', teacher: 'Prof. M. Ríos', desc: 'Práctica de multiplicación con acarreo.', img: actPhoto('Resolución de Problemas') },
+      { id: 3, date: '05 Sep', title: 'Dibujo de Ecosistemas', area: 'Ciencia y Tech', teacher: 'Prof. L. Paredes', desc: 'Lámina ilustrativa sobre flora y fauna.', img: actPhoto('Dibujo de Ecosistemas') }
+    ]
+  },
+  {
+    id: 'sofia',
+    name: 'Sofía Quispe',
+    initials: 'SQ',
+    grade: '1ro Primaria - Sección B',
+    level: 'Logro Destacado (AD)',
+    tone: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-200',
+    hasRisk: false,
+    riskMsg: null,
+    last: {
+      subject: 'Comunicación',
+      activity: 'Control de Lectura',
+      title: 'Control de Lectura - Comprensión',
+      grade: 'AD',
+      gradeLabel: 'Logro Destacado',
+      date: '08 de Septiembre',
+      teacher: 'Prof. Rosa Delgado',
+      obs: 'Lee con fluidez y participa con mucho entusiasmo.',
+      detail: 'Sofía lee con fluidez y entonación excelente para su grado. Identifica claramente la secuencia del cuento y responde con plena seguridad.',
+      img: actPhoto('Collage de las Vocales'),
+      history: [
+        { date: '15 Ago', grade: 'A', label: 'Logro Esperado' },
+        { date: '22 Ago', grade: 'AD', label: 'Logro Destacado' },
+        { date: '01 Sep', grade: 'AD', label: 'Logro Destacado' },
+        { date: '08 Sep', grade: 'AD', label: 'Logro Destacado' }
+      ],
+      rubric: [
+        { criterion: 'Comprensión del cuento', level: 'AD', label: 'Sobresaliente' },
+        { criterion: 'Reconocimiento de vocales', level: 'AD', label: 'Sobresaliente' },
+        { criterion: 'Participación oral', level: 'AD', label: 'Sobresaliente' }
+      ]
+    },
+    alert: {
+      subject: 'Matemática',
+      topic: 'Números hasta el 100',
+      rec: 'Practicar el conteo de decenas con material concreto (chapas o palitos) durante 10 minutos al día.',
+      when: 'Sugerido para practicar esta semana'
+    },
+    evidences: [
+      { id: 4, date: '08 Sep', title: 'Collage de las Vocales', area: 'Comunicación', teacher: 'Prof. R. Delgado', desc: 'Trabajo manual de recortes.', img: actPhoto('Collage de las Vocales') },
+      { id: 5, date: '07 Sep', title: 'Conteo con Semillas', area: 'Matemática', teacher: 'Prof. R. Delgado', desc: 'Agrupación en decenas.', img: actPhoto('Conteo con Semillas') },
+      { id: 6, date: '05 Sep', title: 'Mi Familia en Dibujos', area: 'Personal Social', teacher: 'Prof. R. Delgado', desc: 'Retrato creativo de la familia.', img: actPhoto('Mi Familia en Dibujos') }
+    ]
+  }
+];
+
+const STATUS = {
+  buen: { label: 'Buen ritmo', bar: 'bg-emerald-500', dot: 'bg-emerald-500', chip: 'text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-emerald-300 dark:bg-emerald-900/30 dark:border-emerald-800' },
+  adecuado: { label: 'Adecuado', bar: 'bg-indigo-500', dot: 'bg-indigo-500', chip: 'text-indigo-700 bg-indigo-50 border-indigo-200 dark:text-indigo-300 dark:bg-indigo-900/30 dark:border-indigo-800' },
+  refuerzo: { label: 'Refuerzo requerido', bar: 'bg-red-500', dot: 'bg-red-500', chip: 'text-red-700 bg-red-50 border-red-200 dark:text-red-300 dark:bg-red-900/30 dark:border-red-800' }
+};
+const statusOf = (p) => (p >= 85 ? 'buen' : p >= 70 ? 'adecuado' : 'refuerzo');
+
+const EXTRA = {
+  mateo: {
+    areas: [
+      { name: 'Comunicación', pct: 85, prevPct: 80, trend: 'up', note: 'Muy buena comprensión de lectura y vocabulario.' },
+      { name: 'Matemática', pct: 62, prevPct: 70, trend: 'down', note: 'Dificultad en multiplicación de 2 cifras (acarreo).' },
+      { name: 'Ciencia y Tecnología', pct: 90, prevPct: 90, trend: 'same', note: 'Excelente folleto sobre el agua.' },
+      { name: 'Personal Social', pct: 78, prevPct: 75, trend: 'up', note: 'Participa con regularidad en clase.' }
+    ],
+    activities: [
+      { id: 1, date: '08 Sep', week: 'Esta semana', area: 'Comunicación', type: 'Evaluación', title: 'Control de Lectura', desc: 'Leyó “La ruta del agua” y respondió 9 de 10 preguntas.', img: actPhoto('Control de Lectura'), logro: true, status: 'evaluada' },
+      { id: 2, date: '08 Sep', week: 'Esta semana', area: 'Ciencia y Tecnología', type: 'Participación', title: 'Folleto sobre el Agua', desc: 'Presentó su folleto a la clase y motivó a sus compañeros.', img: actPhoto('Folleto sobre el Agua'), logro: true, status: 'informativa' },
+      { id: 3, date: '06 Sep', week: 'Esta semana', area: 'Matemática', type: 'Tarea en clase', title: 'Resolución de Problemas', desc: 'Resolvió problemas de multiplicación; tuvo dudas con el acarreo.', img: actPhoto('Resolución de Problemas'), status: 'accion_casa' },
+      { id: 4, date: '05 Sep', week: 'Semana anterior', area: 'Ciencia y Tecnología', type: 'Tarea en clase', title: 'Dibujo de Ecosistemas', desc: 'Dibujó y rotuló un ecosistema acuático.', img: actPhoto('Dibujo de Ecosistemas'), status: 'informativa' }
+    ]
+  },
+  sofia: {
+    areas: [
+      { name: 'Comunicación', pct: 92, prevPct: 88, trend: 'up', note: 'Lee con fluidez y participa con entusiasmo.' },
+      { name: 'Matemática', pct: 64, prevPct: 64, trend: 'same', note: 'Refuerzo en números hasta el 100.' },
+      { name: 'Ciencia y Tecnología', pct: 80, prevPct: 75, trend: 'up', note: 'Observa y comenta con curiosidad.' },
+      { name: 'Personal Social', pct: 88, prevPct: 85, trend: 'up', note: 'Colabora con sus compañeros.' }
+    ],
+    activities: [
+      { id: 11, date: '08 Sep', week: 'Esta semana', area: 'Comunicación', type: 'Participación', title: 'Collage de las Vocales', desc: 'Creó un collage identificando las vocales en palabras.', img: actPhoto('Collage de las Vocales'), logro: true, status: 'informativa' },
+      { id: 12, date: '08 Sep', week: 'Esta semana', area: 'Comunicación', type: 'Evaluación', title: 'Control de Lectura', desc: 'Lectura fluida y secuencia correcta del cuento.', img: actPhoto('Control de Lectura'), logro: true, status: 'evaluada' },
+      { id: 13, date: '07 Sep', week: 'Esta semana', area: 'Matemática', type: 'Tarea en clase', title: 'Conteo con Semillas', desc: 'Contó decenas con semillas; dudas pasando del 50.', img: actPhoto('Conteo con Semillas'), status: 'accion_casa' },
+      { id: 14, date: '05 Sep', week: 'Semana anterior', area: 'Personal Social', type: 'Tarea en clase', title: 'Mi Familia en Dibujos', desc: 'Dibujó y presentó a los miembros de su familia.', img: actPhoto('Mi Familia en Dibujos'), status: 'informativa' }
+    ]
+  }
+};
+
+const INITIAL_COMMS = [
+  { id: 1, student: 'ambos', from: 'Dirección del colegio', aud: 'Todo el colegio', when: 'Ayer', urgent: true, title: 'Reunión de padres de familia', text: 'Sábado a las 09:00 en el patio principal. Se entregarán las libretas del bimestre.', confirmed: null },
+  { id: 2, student: 'mateo', from: 'Prof. Lucía Paredes', aud: '4to Primaria A', when: 'Hoy', urgent: false, title: 'Evaluación de Ciencia y Ambiente', text: 'El viernes: “El ciclo del agua”. Repasar el folleto trabajado en clase.', confirmed: null },
+  { id: 3, student: 'mateo', from: 'Prof. John Adebayo', aud: '4to Primaria A', when: 'Hoy', urgent: false, title: 'Plan lector', text: 'El viernes traer el libro del plan lector para la actividad en aula.', confirmed: null },
+  { id: 4, student: 'sofia', from: 'Prof. Rosa Delgado', aud: '1ro Primaria B', when: 'Hace 3 días', urgent: false, title: 'Material para la clase de conteo', text: 'Traer chapas y palitos de helado.', confirmed: '09:10' }
+];
+
+const INITIAL_CHATS = [
+  {
+    id: 'adebayo',
+    teacher: 'Prof. John Adebayo',
+    initials: 'JA',
+    subject: 'Comunicación',
+    context: 'Mateo · 4to A',
+    hours: 'Atiende de 8:00 a 16:00 h',
+    unread: 1,
+    messages: [
+      { id: 1, day: 'Ayer' },
+      { id: 2, from: 'teacher', text: 'Buenas tardes, Sra. Quispe. Le comento que Mateo obtuvo un muy buen resultado en el Control de Lectura.', time: '16:20' },
+      { id: 3, from: 'me', text: 'Muchas gracias, profesor. ¿Hay algo que podamos reforzar en casa?', time: '16:34', status: 'read' },
+      { id: 4, from: 'teacher', text: 'Sería ideal que lea 15 minutos diarios en voz alta; así seguirá ampliando su vocabulario.', time: '16:41' },
+      { id: 5, day: 'Hoy' },
+      { id: 6, from: 'teacher', text: 'Recuerde que el viernes traen su libro del plan lector para la actividad en aula.', time: '07:50' }
+    ]
+  },
+  {
+    id: 'rios',
+    teacher: 'Prof. Manuel Ríos',
+    initials: 'MR',
+    subject: 'Matemáticas',
+    context: 'Mateo · 4to A',
+    hours: 'Atiende de 8:00 a 15:30 h',
+    unread: 0,
+    messages: [
+      { id: 1, day: 'Ayer' },
+      { id: 2, from: 'teacher', text: 'Estimada apoderada, Mateo necesita repasar la multiplicación de 2 cifras, sobre todo el acarreo.', time: '14:05' },
+      { id: 3, from: 'me', text: 'Entendido, profesor. Practicaremos el fin de semana con el libro.', time: '14:22', status: 'read' },
+      { id: 4, from: 'teacher', text: 'Perfecto. Las páginas 42 a 45 son las más útiles. Cualquier duda me escribe.', time: '14:30' }
+    ]
+  },
+  {
+    id: 'delgado',
+    teacher: 'Prof. Rosa Delgado',
+    initials: 'RD',
+    subject: 'Comunicación',
+    context: 'Sofía · 1ro B',
+    hours: 'Atiende de 8:00 a 15:00 h',
+    unread: 0,
+    messages: [
+      { id: 1, day: 'Hace 3 días' },
+      { id: 2, from: 'teacher', text: 'Hola, Sra. Quispe. Sofía recibió un reconocimiento por su lectura en voz alta.', time: '12:10' },
+      { id: 3, from: 'me', text: '¡Muchas gracias, profesora! Estamos muy contentos.', time: '12:25', status: 'read' }
+    ]
+  }
+];
+
+const INITIAL_ALERTS = [
+  { id: 1, type: 'dificultad', student: 'mateo', title: 'Refuerzo requerido en Matemática', text: 'Dificultad en multiplicación de 2 cifras. Revisa la recomendación del docente.', when: 'Hoy', read: false, to: 'progress#recs' },
+  { id: 2, type: 'recomendacion', student: 'mateo', title: 'El docente recomienda practicar', text: 'Prof. Manuel Ríos: repasar las páginas 42 a 45 este fin de semana.', when: 'Hoy', read: false, to: 'progress#recs' },
+  { id: 3, type: 'avance', student: 'mateo', title: 'Nuevo avance en Comunicación', text: 'Control de Lectura: Logro Esperado (A).', when: 'Hoy', read: false, to: 'home' },
+  { id: 4, type: 'actividad', student: 'mateo', title: 'Nueva evidencia: Folleto sobre el Agua', text: 'Ciencia y Tecnología · 08 Sep.', when: 'Hoy', read: false, to: 'activity' },
+  { id: 5, type: 'actividad', student: 'mateo', title: 'Tarea pendiente: Matemática', text: 'Resolver las páginas 42 a 45 del libro. Entrega el lunes.', when: 'Hoy', read: false },
+  { id: 6, type: 'dificultad', student: 'sofia', title: 'Refuerzo requerido en Matemática', text: 'Números hasta el 100. Practicar el conteo de decenas en casa.', when: 'Ayer', read: false, to: 'progress#recs' },
+  { id: 7, type: 'comunicado', student: 'ambos', title: 'Reunión de padres de familia', text: 'Sábado a las 09:00 en el patio principal. Se entregarán las libretas del bimestre.', when: 'Ayer', read: false, to: 'comms' },
+  { id: 8, type: 'asistencia', student: 'sofia', title: 'Tardanza registrada', text: 'Sofía ingresó a las 08:15. Recordamos que el ingreso es a las 08:00.', when: 'Ayer', read: false },
+  { id: 9, type: 'actividad', student: 'sofia', title: 'Material solicitado', text: 'Traer chapas y palitos de helado para la clase de conteo.', when: 'Hace 3 días', read: true, to: 'comms' },
+  { id: 10, type: 'asistencia', student: 'mateo', title: 'Asistencia perfecta', text: 'Mateo completó 20 días de asistencia sin faltas. ¡Felicitaciones!', when: 'Hace 1 semana', read: true },
+  { id: 11, type: 'avance', student: 'sofia', title: 'Nueva calificación: Comunicación', text: 'Sofía obtuvo AD en el Control de Lectura.', when: 'Hace 1 semana', read: true }
+];
+
+const TYPE_STYLES = {
+  dificultad: { label: 'Dificultades', pr: 0, icon: 'alert', box: 'bg-amber-50 text-amber-600 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800' },
+  avance: { label: 'Avances', pr: 3, icon: 'trend', box: 'bg-emerald-50 text-emerald-600 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800' },
+  actividad: { label: 'Actividades', pr: 4, icon: 'clipboard', box: 'bg-indigo-50 text-indigo-600 border-indigo-200 dark:bg-indigo-900/30 dark:text-indigo-300 dark:border-indigo-800' },
+  recomendacion: { label: 'Recomendaciones', pr: 1, icon: 'bulb', box: 'bg-amber-50 text-amber-600 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800' },
+  comunicado: { label: 'Comunicados', pr: 2, icon: 'megaphone', box: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-700 dark:text-slate-200 dark:border-slate-600' },
+  asistencia: { label: 'Asistencia', pr: 5, icon: 'clock', box: 'bg-emerald-50 text-emerald-600 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800' }
+};
+
+/* ---------- Fechas y calendario ---------- */
+const TODAY = '08 Sep';
+const DEMO_YEAR = 2026; // año usado por el calendario del prototipo
+const MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+const MONTH_NAMES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const parseAct = (str) => { const [d, mon] = str.split(' '); return { d: parseInt(d, 10), m: MONTHS.indexOf(mon) }; };
+const sameDay = (str, sel) => { const p = parseAct(str); return p.d === sel.d && p.m === sel.m; };
+const TODAY_OBJ = { y: DEMO_YEAR, m: parseAct(TODAY).m, d: parseAct(TODAY).d };
+const fmtSel = (sel) => new Date(sel.y, sel.m, sel.d).toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' });
+const longDate = (str) => { const p = parseAct(str); return `${String(p.d).padStart(2, '0')} de ${MONTH_NAMES[p.m]}`; };
+
+/* ---------- Detalle de cada actividad ---------- */
+const GTONE = {
+  AD: { box: 'bg-emerald-50 text-emerald-600 border-emerald-200', solid: 'bg-emerald-500', wrap: 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800', label: 'text-emerald-600 dark:text-emerald-300', title: 'text-emerald-700 dark:text-emerald-200', chip: 'text-emerald-700 bg-emerald-50 dark:text-emerald-300 dark:bg-emerald-900/40 border-emerald-100 dark:border-emerald-800' },
+  A: { box: 'bg-indigo-50 text-indigo-600 border-indigo-200', solid: 'bg-indigo-500', wrap: 'bg-indigo-50 dark:bg-indigo-900/20 border-indigo-200 dark:border-indigo-800', label: 'text-indigo-600 dark:text-indigo-300', title: 'text-indigo-700 dark:text-indigo-200', chip: 'text-indigo-700 bg-indigo-50 dark:text-indigo-300 dark:bg-indigo-900/40 border-indigo-100 dark:border-indigo-800' },
+  B: { box: 'bg-amber-50 text-amber-600 border-amber-200', solid: 'bg-amber-500', wrap: 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800', label: 'text-amber-600 dark:text-amber-300', title: 'text-amber-700 dark:text-amber-200', chip: 'text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-900/40 border-amber-100 dark:border-amber-800' },
+  C: { box: 'bg-red-50 text-red-600 border-red-200', solid: 'bg-red-500', wrap: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800', label: 'text-red-600 dark:text-red-300', title: 'text-red-700 dark:text-red-200', chip: 'text-red-700 bg-red-50 dark:text-red-300 dark:bg-red-900/40 border-red-100 dark:border-red-800' }
+};
+const RUBRIC_LABEL = { AD: 'Sobresaliente', A: 'Logrado', B: 'En proceso', C: 'En inicio' };
+const GRADE_LABEL = { AD: 'Logro Destacado', A: 'Logro Esperado', B: 'En Proceso', C: 'En Inicio' };
+
+const DETAILS = {
+  2: { teacher: 'Prof. Lucía Paredes', grade: 'AD', comment: 'Mateo presentó su folleto con ideas claras sobre el cuidado del agua y motivó a sus compañeros a participar. Se sugiere seguir practicando la exposición apoyándose en imágenes.', rubric: [{ criterion: 'Contenido científico', level: 'AD' }, { criterion: 'Creatividad y diseño', level: 'A' }, { criterion: 'Exposición oral', level: 'A' }], history: [{ date: '15 Ago', grade: 'A' }, { date: '22 Ago', grade: 'A' }, { date: '01 Sep', grade: 'A' }, { date: '08 Sep', grade: 'AD' }] },
+  3: { teacher: 'Prof. Manuel Ríos', grade: 'B', comment: 'Mateo plantea bien las operaciones, pero tuvo dudas con el acarreo en las multiplicaciones de 2 cifras. Se recomienda repasar las páginas 42 a 45 del libro en casa.', rubric: [{ criterion: 'Plantea la operación', level: 'A' }, { criterion: 'Acarreo en la multiplicación', level: 'B' }, { criterion: 'Resolución del problema', level: 'B' }], history: [{ date: '15 Ago', grade: 'A' }, { date: '22 Ago', grade: 'B' }, { date: '01 Sep', grade: 'B' }, { date: '06 Sep', grade: 'B' }] },
+  4: { teacher: 'Prof. Lucía Paredes', grade: 'A', comment: 'Mateo dibujó y rotuló correctamente los elementos de un ecosistema acuático. Su trabajo se entregó ordenado y limpio.', rubric: [{ criterion: 'Representación del ecosistema', level: 'A' }, { criterion: 'Rotulado de elementos', level: 'A' }, { criterion: 'Orden y limpieza', level: 'AD' }], history: [{ date: '15 Ago', grade: 'A' }, { date: '22 Ago', grade: 'A' }, { date: '01 Sep', grade: 'A' }, { date: '05 Sep', grade: 'A' }] },
+  11: { teacher: 'Prof. Rosa Delgado', grade: 'AD', comment: 'Sofía identificó las vocales en distintas palabras y armó un collage muy creativo. Ayudó a sus compañeros durante la actividad.', rubric: [{ criterion: 'Reconocimiento de vocales', level: 'AD' }, { criterion: 'Creatividad', level: 'AD' }, { criterion: 'Trabajo manual', level: 'A' }], history: [{ date: '15 Ago', grade: 'A' }, { date: '22 Ago', grade: 'AD' }, { date: '01 Sep', grade: 'AD' }, { date: '08 Sep', grade: 'AD' }] },
+  13: { teacher: 'Prof. Rosa Delgado', grade: 'B', comment: 'Sofía agrupa bien en decenas con las semillas, pero se confunde al contar pasando del 50. Conviene practicar con material concreto 10 minutos al día.', rubric: [{ criterion: 'Agrupa en decenas', level: 'A' }, { criterion: 'Conteo pasando del 50', level: 'B' }, { criterion: 'Uso de material concreto', level: 'A' }], history: [{ date: '15 Ago', grade: 'B' }, { date: '22 Ago', grade: 'B' }, { date: '01 Sep', grade: 'B' }, { date: '07 Sep', grade: 'B' }] },
+  14: { teacher: 'Prof. Rosa Delgado', grade: 'A', comment: 'Sofía dibujó a su familia y la presentó con seguridad frente a la clase.', rubric: [{ criterion: 'Presenta a su familia', level: 'A' }, { criterion: 'Expresión oral', level: 'A' }, { criterion: 'Creatividad', level: 'AD' }], history: [{ date: '15 Ago', grade: 'A' }, { date: '22 Ago', grade: 'A' }, { date: '01 Sep', grade: 'A' }, { date: '05 Sep', grade: 'A' }] }
+};
+
+function getDetail(student, a) {
+  if (a.status === 'evaluada') {
+    const l = student.last;
+    return { title: l.title, subject: l.subject, date: l.date, teacher: l.teacher, grade: l.grade, gradeLabel: l.gradeLabel, comment: l.detail, rubric: l.rubric, history: l.history, img: l.img, type: a.type };
+  }
+  const d = DETAILS[a.id];
+  return { title: a.title, subject: a.area, date: longDate(a.date), teacher: d.teacher, grade: d.grade, gradeLabel: GRADE_LABEL[d.grade], comment: d.comment, rubric: d.rubric, history: d.history, img: a.img, type: a.type };
+}
+
+/* ---------- Suscripción (precios de ejemplo para los niveles superiores) ---------- */
+const PLANS = [
+  { id: 'estandar', name: 'Estándar', price: 15, features: ['Seguimiento de notas y actividades', 'Chat con los docentes', 'Alertas de refuerzo y comunicados', 'Hasta 2 estudiantes'] },
+  { id: 'plus', name: 'Plus', price: 25, features: ['Todo lo del plan Estándar', 'Informes mensuales descargables', 'Resumen semanal automático', 'Hasta 4 estudiantes'] },
+  { id: 'premium', name: 'Premium', price: 40, features: ['Todo lo del plan Plus', 'Estudiantes ilimitados', 'Soporte prioritario', 'Reuniones virtuales con docentes'] }
+];
+const SOCIALS = [
+  { id: 'tiktok', icon: 'tiktok', name: 'TikTok', handle: '@appaprendemas', url: 'https://www.tiktok.com/@appaprendemas' },
+  { id: 'instagram', icon: 'instagram', name: 'Instagram', handle: '@aprendemas.peru', url: 'https://www.instagram.com/aprendemas.peru/' },
+  { id: 'web', icon: 'globe', name: 'Página web', handle: 'rafaelchapo.github.io/aprendemas_landpage', url: 'https://rafaelchapo.github.io/aprendemas_landpage/' }
+];
+
+const SETTINGS_KEY = 'aprende-mas-settings';
+const DEFAULT_SETTINGS = {
+  dark: false,
+  font: 'normal',
+  contrast: false,
+  reduceMotion: false,
+  plan: 'estandar',
+  notifs: { grades: true, messages: true, alerts: true }
+};
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return { ...DEFAULT_SETTINGS, ...parsed, notifs: { ...DEFAULT_SETTINGS.notifs, ...(parsed.notifs || {}) } };
+    }
+  } catch (e) {}
+  return DEFAULT_SETTINGS;
+}
+
+/* =====================================================
+   COMPONENTES DE APOYO Y MODALES TRANSVERSALES
+   ===================================================== */
+function SafeImg({ src, alt, className = '', fallback }) {
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState(false);
+  useEffect(() => { setLoading(true); setErr(false); }, [src]);
+  return (
+    <div className={`relative overflow-hidden ${className}`}>
+      {loading && !err && (
+        <div className="absolute inset-0 bg-slate-200 dark:bg-slate-700 animate-pulse flex items-center justify-center">
+          <Icon name="camera" size={24} className="text-slate-400 opacity-60" />
+        </div>
+      )}
+      {err ? (
+        <div className="w-full h-full bg-gradient-to-br from-indigo-100 to-emerald-100 dark:from-slate-700 dark:to-slate-600 flex items-center justify-center">
+          <Icon name="camera" size={28} className="text-indigo-400" />
+        </div>
+      ) : (
+        <img
+          src={src}
+          alt={alt}
+          loading="lazy"
+          onLoad={() => setLoading(false)}
+          onError={() => setErr(true)}
+          className={`w-full h-full object-cover transition-opacity duration-300 ${loading ? 'opacity-0' : 'opacity-100'}`}
+        />
+      )}
+    </div>
+  );
+}
+
+function Face({ src, initials, cls }) {
+  const [err, setErr] = useState(false);
+  if (src && !err) return <img src={src} alt="" loading="lazy" onError={() => setErr(true)} className={`${cls} object-cover`} />;
+  return <div className={cls}>{initials}</div>;
+}
+
+function Avatar({ initials, tone, size = 'w-12 h-12', text = 'text-base', online = false, photo }) {
+  return (
+    <div className={`relative flex-shrink-0 ${size}`}>
+      <Face src={photo} initials={initials} cls={`${size} ${tone} ${text} rounded-full flex items-center justify-center font-bold`} />
+      {online && (
+        <span className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-800" aria-label="Activo" />
+      )}
+    </div>
+  );
+}
+
+function Toggle({ checked, onChange, label }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={() => onChange(!checked)}
+      className={`relative inline-flex h-7 w-12 flex-shrink-0 items-center rounded-full transition-colors ${checked ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-600'}`}
+    >
+      <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-6' : 'translate-x-1'}`} />
+    </button>
+  );
+}
+
+function SettingRow({ icon, title, desc, children, tone = 'bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300' }) {
+  return (
+    <div className="flex items-center gap-3 py-3">
+      <div className={`w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 ${tone}`}>
+        <Icon name={icon} size={20} />
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{title}</p>
+        {desc && <p className="text-xs text-slate-500 dark:text-slate-400">{desc}</p>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function GradeBox({ grade, size = 'w-16 h-16', text = 'text-3xl' }) {
+  const bg = (GTONE[grade] || GTONE.A).box;
+  return (
+    <div className={`${size} ${text} ${bg} flex-shrink-0 rounded-2xl dark:bg-slate-800 dark:text-white border font-black flex items-center justify-center shadow-sm`}>
+      {grade}
+    </div>
+  );
+}
+
+function ScaleModal({ onClose }) {
+  return (
+    <div className="fixed inset-0 z-[80] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true">
+      <div className="bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-2xl pop border border-slate-100 dark:border-slate-700">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Icon name="help" size={20} className="text-indigo-600 dark:text-indigo-300" />
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">Escala de Calificación</h3>
+          </div>
+          <button onClick={onClose} className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 flex items-center justify-center">
+            <Icon name="x" size={18} />
+          </button>
+        </div>
+        <p className="text-xs text-slate-500 dark:text-slate-400">Explicación simple de las letras utilizadas en la Libreta y Evaluaciones:</p>
+        <div className="space-y-2 text-xs">
+          <div className="p-2.5 rounded-2xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800">
+            <span className="font-bold text-emerald-700 dark:text-emerald-300">AD - Logro Destacado</span>
+            <p className="text-slate-600 dark:text-slate-300 mt-0.5">El estudiante demuestra un aprendizaje más allá del nivel esperado.</p>
+          </div>
+          <div className="p-2.5 rounded-2xl bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-800">
+            <span className="font-bold text-indigo-700 dark:text-indigo-300">A - Logro Esperado</span>
+            <p className="text-slate-600 dark:text-slate-300 mt-0.5">El estudiante cumple satisfactoriamente con el nivel previsto.</p>
+          </div>
+          <div className="p-2.5 rounded-2xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800">
+            <span className="font-bold text-amber-700 dark:text-amber-300">B - En Proceso</span>
+            <p className="text-slate-600 dark:text-slate-300 mt-0.5">El estudiante está cerca de lograrlo, requiere tiempo y acompañamiento.</p>
+          </div>
+          <div className="p-2.5 rounded-2xl bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800">
+            <span className="font-bold text-red-700 dark:text-red-300">C - En Inicio</span>
+            <p className="text-slate-600 dark:text-slate-300 mt-0.5">Muestra un progreso mínimo y necesita refuerzo urgente pedagógico.</p>
+          </div>
+        </div>
+        <button onClick={onClose} className="w-full py-3 rounded-2xl bg-indigo-600 text-white font-bold text-sm touch-target">Entendido</button>
+      </div>
+    </div>
+  );
+}
+
+/* =====================================================
+   LOGO, SELECTORES Y COMPONENTES NUEVOS
+   ===================================================== */
+function LogoMark({ size = 40, className = '' }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" className={className} role="img" aria-label="Logo Aprende+">
+      <rect width="100" height="100" rx="24" fill="#157F6E" />
+      <path d="M50 50C41 44 29 43 18 46V76C29 73 41 74 50 80Z" fill="#fff" />
+      <path d="M50 50C59 44 71 43 82 46V76C71 73 59 74 50 80Z" fill="#fff" />
+      <path d="M50 50V80" stroke="#157F6E" strokeWidth="2.5" />
+      <path d="M25 56c7-1.5 13 0 19 3M25 64c7-1.5 13 0 19 3M56 59c6-3 12-4.5 19-3M56 67c6-3 12-4.5 19-3" stroke="#157F6E" strokeOpacity=".35" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+      <rect x="46" y="14" width="8" height="26" rx="3" fill="#F5A524" />
+      <rect x="37" y="23" width="26" height="8" rx="3" fill="#F5A524" />
+    </svg>
+  );
+}
+
+function Logo({ size = 44, heading = true }) {
+  const Tag = heading ? 'h1' : 'p';
+  return (
+    <div className="flex items-center gap-2.5">
+      <LogoMark size={size} className="flex-shrink-0 drop-shadow-sm" />
+      <div className="leading-none">
+        <Tag className="text-[22px] font-extrabold tracking-tight text-teal-900 dark:text-white">Aprende<span className="text-amber-500">+</span></Tag>
+        <p className="text-[10px] font-semibold text-teal-700 dark:text-teal-300 mt-1">Conoce hoy, acompaña siempre</p>
+      </div>
+    </div>
+  );
+}
+
+function StudentSwitch({ idx, set }) {
+  return (
+    <div className="grid grid-cols-2 gap-2" role="tablist" aria-label="Seleccionar estudiante">
+      {STUDENTS.map((st, i) => (
+        <button key={st.id} role="tab" aria-selected={i === idx} onClick={() => set(i)}
+          className={`rounded-2xl p-2 flex items-center gap-2 text-left border transition touch-target ${i === idx ? 'bg-indigo-600 border-indigo-600 text-white shadow-md' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 ap-card'}`}>
+          <Face src={STUDENT_PHOTO[st.id]} initials={st.initials} cls={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${i === idx ? 'bg-white/20 text-white' : st.tone}`} />
+          <p className="text-sm font-bold truncate">{st.name.split(' ')[0]}</p>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Segments({ items, value, onChange }) {
+  return (
+    <div className="grid gap-1 rounded-2xl bg-slate-200/70 dark:bg-slate-800 p-1" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+      {items.map((it) => (
+        <button key={it.id} onClick={() => onChange(it.id)}
+          className={`relative rounded-xl py-2.5 text-xs font-bold transition touch-target ${value === it.id ? 'bg-white dark:bg-slate-700 text-indigo-700 dark:text-indigo-200 shadow-sm' : 'text-slate-500 dark:text-slate-400'}`}>
+          {it.label}
+          {it.n > 0 && <span className="ml-1 inline-flex min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-amber-500 text-white text-[10px] items-center justify-center align-middle">{it.n}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Chips({ items, value, onChange }) {
+  return (
+    <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4">
+      {items.map((f) => (
+        <button key={f.id} onClick={() => onChange(f.id)}
+          className={`flex-shrink-0 rounded-full px-4 py-2 text-xs font-bold border transition touch-target ${value === f.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'}`}>{f.label}</button>
+      ))}
+    </div>
+  );
+}
+
+function CalendarFilter({ activities, value, onPick, onClear }) {
+  const [view, setView] = useState({ y: value ? value.y : TODAY_OBJ.y, m: value ? value.m : TODAY_OBJ.m });
+  const offset = (new Date(view.y, view.m, 1).getDay() + 6) % 7; // semana inicia en lunes
+  const daysIn = new Date(view.y, view.m + 1, 0).getDate();
+  const cells = [...Array(offset).fill(null), ...Array.from({ length: daysIn }, (_, i) => i + 1)];
+  const countOn = (d) => activities.filter((a) => { const p = parseAct(a.date); return p.m === view.m && p.d === d; }).length;
+  const move = (dir) => setView((v) => {
+    const nm = v.m + dir;
+    if (nm < 0) return { y: v.y - 1, m: 11 };
+    if (nm > 11) return { y: v.y + 1, m: 0 };
+    return { y: v.y, m: nm };
+  });
+  return (
+    <div className="pt-3 border-t border-slate-100 dark:border-slate-700 space-y-2 fade-up">
+      <div className="flex items-center justify-between">
+        <button onClick={() => move(-1)} aria-label="Mes anterior" className="w-11 h-11 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 flex items-center justify-center">
+          <Icon name="arrowLeft" size={18} />
+        </button>
+        <p className="text-sm font-bold text-slate-900 dark:text-white">{MONTH_NAMES[view.m]} {view.y}</p>
+        <button onClick={() => move(1)} aria-label="Mes siguiente" className="w-11 h-11 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 flex items-center justify-center">
+          <Icon name="arrowRight" size={18} />
+        </button>
+      </div>
+      <div className="grid grid-cols-7 gap-1 text-center">
+        {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d, i) => (
+          <span key={i} className="text-[10px] font-bold text-slate-400 pb-1">{d}</span>
+        ))}
+        {cells.map((d, i) => {
+          if (!d) return <span key={'e' + i} />;
+          const n = countOn(d);
+          const isSel = value && value.y === view.y && value.m === view.m && value.d === d;
+          const isToday = TODAY_OBJ.y === view.y && TODAY_OBJ.m === view.m && TODAY_OBJ.d === d;
+          return (
+            <button
+              key={d}
+              onClick={() => onPick({ y: view.y, m: view.m, d })}
+              aria-pressed={!!isSel}
+              aria-label={`${d} de ${MONTH_NAMES[view.m]}${n ? `, ${n} ${n === 1 ? 'actividad' : 'actividades'}` : ', sin actividades'}`}
+              className={`h-10 rounded-xl text-xs flex flex-col items-center justify-center transition ${
+                isSel ? 'bg-indigo-600 text-white font-bold'
+                : n ? 'bg-indigo-50 dark:bg-indigo-900/30 text-slate-900 dark:text-white font-bold'
+                : 'text-slate-400 dark:text-slate-500'
+              } ${isToday && !isSel ? 'ring-2 ring-indigo-300 dark:ring-indigo-600' : ''}`}
+            >
+              <span>{d}</span>
+              {n > 0 && <span className={`w-1.5 h-1.5 rounded-full mt-0.5 ${isSel ? 'bg-white' : 'bg-emerald-500'}`} />}
+            </button>
+          );
+        })}
+      </div>
+      <div className="flex items-center justify-between gap-2 pt-1">
+        <span className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400"><span className="w-2 h-2 rounded-full bg-emerald-500" /> Día con actividades</span>
+        <div className="flex gap-2">
+          <button onClick={() => onPick({ ...TODAY_OBJ })} className="px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-200 text-xs font-bold touch-target">Hoy</button>
+          {value && <button onClick={onClear} className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold touch-target">Ver todas</button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PlansModal({ currentId, onClose, onConfirm }) {
+  const curIdx = PLANS.findIndex((p) => p.id === currentId);
+  const current = PLANS[curIdx] || PLANS[0];
+  const upgrades = PLANS.filter((_, i) => i > curIdx);
+  const [sel, setSel] = useState(upgrades.length ? upgrades[0].id : null);
+  const [done, setDone] = useState(null);
+  const selPlan = PLANS.find((p) => p.id === sel);
+
+  const confirm = () => { if (!selPlan) return; onConfirm(selPlan.id); setDone(selPlan); };
+
+  return (
+    <div className="fixed inset-0 z-[80] bg-slate-900/60 flex items-end justify-center" role="dialog" aria-modal="true" aria-label="Subir de nivel de suscripción">
+      <div className="bg-slate-50 dark:bg-slate-900 w-full max-w-md max-h-[92vh] overflow-y-auto rounded-t-3xl p-5 space-y-4 shadow-2xl slide-in border-t border-slate-200 dark:border-slate-700">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-300 flex items-center justify-center"><Icon name="crown" size={18} /></div>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">Subir de nivel</h3>
+          </div>
+          <button onClick={onClose} aria-label="Cerrar" className="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-200 flex items-center justify-center"><Icon name="x" size={18} /></button>
+        </div>
+
+        {done ? (
+          <div className="text-center space-y-3 py-4 pop">
+            <div className="w-14 h-14 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-300 flex items-center justify-center mx-auto"><Icon name="checkCircle" size={30} /></div>
+            <p className="text-base font-bold text-slate-900 dark:text-white">¡Tu plan ahora es {done.name}!</p>
+            <p className="text-sm text-slate-600 dark:text-slate-300">Precio mensual: <b>S/ {done.price.toFixed(2)}</b></p>
+            <button onClick={onClose} className="w-full py-3 rounded-2xl bg-indigo-600 text-white font-bold text-sm touch-target">Listo</button>
+          </div>
+        ) : (
+          <>
+            <div className="rounded-2xl bg-white dark:bg-slate-800 ap-card border border-slate-100 dark:border-slate-700 p-3 flex items-center justify-between">
+              <div>
+                <p className="text-[10px] font-bold tracking-widest text-slate-400">PLAN ACTUAL</p>
+                <p className="text-sm font-bold text-slate-900 dark:text-white">{current.name}</p>
+              </div>
+              <p className="text-sm font-bold text-slate-700 dark:text-slate-200">S/ {current.price.toFixed(2)} / mes</p>
+            </div>
+
+            {upgrades.length === 0 ? (
+              <p className="text-sm text-center text-slate-600 dark:text-slate-300 py-4">Ya tienes el nivel más alto de suscripción.</p>
+            ) : (
+              <div className="space-y-2.5" role="radiogroup" aria-label="Elegir nuevo plan">
+                {upgrades.map((p) => {
+                  const active = sel === p.id;
+                  return (
+                    <button key={p.id} role="radio" aria-checked={active} onClick={() => setSel(p.id)}
+                      className={`w-full text-left rounded-2xl p-4 border-2 transition ap-box ${active ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-900/30' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800'}`}>
+                      <div className="flex items-center justify-between">
+                        <p className="text-base font-bold text-slate-900 dark:text-white">Plan {p.name}</p>
+                        <p className="text-base font-extrabold text-indigo-700 dark:text-indigo-200">S/ {p.price.toFixed(2)}<span className="text-xs font-semibold text-slate-500 dark:text-slate-400"> / mes</span></p>
+                      </div>
+                      <ul className="mt-2 space-y-1">
+                        {p.features.map((f) => (
+                          <li key={f} className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300"><Icon name="check" size={14} className="mt-0.5 text-emerald-500 flex-shrink-0" strokeWidth={3} /> {f}</li>
+                        ))}
+                      </ul>
+                    </button>
+                  );
+                })}
+                <button onClick={confirm} className="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm flex items-center justify-center gap-2 touch-target">
+                  <Icon name="arrowUp" size={16} /> Cambiar a {selPlan.name} · S/ {selPlan.price.toFixed(2)} al mes
+                </button>
+                <p className="text-[11px] text-center text-slate-500 dark:text-slate-400">Prototipo: no se realiza ningún cobro real.</p>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* =====================================================
+   PESTAÑA 1: INICIO (Con corrección de navegación)
+   ===================================================== */
+function Home({ studentIdx, setStudentIdx, onOpenDetail, onZoomSlider, onGoAlerts, onGo, unreadAlerts, onOpenScale, collapsed, toggleCol }) {
+  const s = STUDENTS[studentIdx];
+  const ex = EXTRA[s.id];
+  const todayCount = ex.activities.filter((a) => a.date === TODAY).length;
+  const refCount = ex.areas.filter((a) => statusOf(a.pct) === 'refuerzo').length;
+
+  return (
+    <div className="px-4 pt-5 space-y-4">
+      {/* Marca */}
+      <div className="flex items-center justify-between">
+        <Logo />
+        <div className="flex items-center gap-2">
+          <button onClick={onOpenScale} aria-label="Ayuda de escala" className="w-10 h-10 rounded-full bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 ap-card flex items-center justify-center text-slate-600 dark:text-slate-300 touch-target">
+            <Icon name="help" size={20} />
+          </button>
+          <button onClick={onGoAlerts} aria-label="Ir a alertas" className="relative w-10 h-10 rounded-full bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 ap-card flex items-center justify-center text-slate-600 dark:text-slate-300 touch-target">
+            <Icon name="bell" size={20} />
+            {unreadAlerts > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">{unreadAlerts}</span>
+            )}
+          </button>
+        </div>
+      </div>
+
+      <p className="-mt-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">Viendo a: <b className="text-slate-800 dark:text-slate-200">{s.name}</b></p>
+
+      {/* Foco Urgente (Si hay riesgo) con evento stopPropagation */}
+      {s.hasRisk && (
+        <div className="rounded-2xl bg-red-600 text-white p-3.5 shadow-md flex items-center justify-between gap-3 fade-up">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
+              <Icon name="alert" size={20} />
+            </div>
+            <div className="leading-tight">
+              <p className="text-[10px] font-bold tracking-widest text-red-200 uppercase">FOCO URGENTE</p>
+              <p className="text-xs font-bold leading-snug">{s.riskMsg}</p>
+            </div>
+          </div>
+          <button 
+            onClick={(e) => {
+              e.stopPropagation();
+              onGo('progress#recs');
+            }} 
+            className="bg-white text-red-700 font-bold text-xs px-3 py-2 rounded-xl flex-shrink-0 touch-target flex items-center gap-1 cursor-pointer hover:bg-slate-100"
+          >
+            Ver <Icon name="arrowRight" size={14} />
+          </button>
+        </div>
+      )}
+
+      {/* Selector de estudiante */}
+      <div className="grid grid-cols-2 gap-2" role="tablist" aria-label="Seleccionar estudiante">
+        {STUDENTS.map((st, i) => {
+          const active = i === studentIdx;
+          return (
+            <button
+              key={st.id}
+              role="tab"
+              aria-selected={active}
+              onClick={() => setStudentIdx(i)}
+              className={`rounded-2xl p-2.5 flex items-center gap-2 text-left transition-all border touch-target ${
+                active
+                  ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
+                  : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 ap-card'
+              }`}
+            >
+              <Face src={STUDENT_PHOTO[st.id]} initials={st.initials} cls={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 ${active ? 'bg-white/20 text-white' : st.tone}`} />
+              <div className="min-w-0">
+                <p className="text-sm font-bold truncate">{st.name.split(' ')[0]}</p>
+                <p className={`text-[11px] truncate ${active ? 'text-indigo-100' : 'text-slate-500 dark:text-slate-400'}`}>{st.grade.split(' - ')[0]}</p>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Header del alumno */}
+      <section key={s.id} className={`${CARD} p-4 fade-up`}>
+        <div className="flex items-center gap-3">
+          <Avatar initials={s.initials} tone={s.tone} size="w-16 h-16" text="text-xl" online photo={STUDENT_PHOTO[s.id]} />
+          <div className="min-w-0">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white leading-tight">{s.name}</h2>
+            <p className="text-sm text-slate-500 dark:text-slate-400">{s.grade}</p>
+          </div>
+        </div>
+        <div className="mt-3 flex items-center justify-between gap-2 rounded-2xl bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-100 dark:border-indigo-800 ap-box px-3 py-2.5">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center flex-shrink-0">
+              <Icon name="sparkles" size={16} />
+            </div>
+            <div className="leading-tight">
+              <p className="text-[10px] font-bold tracking-widest text-indigo-500 dark:text-indigo-300">NIVEL GENERAL</p>
+              <p className="text-sm font-bold text-indigo-700 dark:text-indigo-200">{s.level}</p>
+            </div>
+          </div>
+          <button onClick={onOpenScale} className="text-xs font-bold text-indigo-600 dark:text-indigo-300 underline">¿Qué significa?</button>
+        </div>
+      </section>
+
+      {/* Resumen rápido */}
+      <section className="grid grid-cols-3 gap-2 fade-up" aria-label="Resumen de hoy">
+        {[
+          { n: todayCount, l: 'Actividades hoy', icon: 'clipboard', go: 'activity', box: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300' },
+          { n: refCount, l: 'Áreas en refuerzo', icon: 'alert', go: 'progress', box: 'bg-amber-50 text-amber-600 dark:bg-amber-900/30 dark:text-amber-300' },
+          { n: unreadAlerts, l: 'Avisos nuevos', icon: 'bell', go: 'notif', box: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-300' }
+        ].map((k) => (
+          <button key={k.l} onClick={() => onGo(k.go)} className={`${CARD} p-3 text-left active:scale-[.98] transition touch-target`}>
+            <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${k.box}`}><Icon name={k.icon} size={16} /></div>
+            <p className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1.5 leading-none">{k.n}</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight mt-1">{k.l}</p>
+          </button>
+        ))}
+      </section>
+
+      {/* Progreso por Áreas con Tendencia de Mejora */}
+      <section id="progress" className={`${CARD} p-4 fade-up scroll-mt-6`}>
+        <div className="flex items-center justify-between cursor-pointer" onClick={() => toggleCol('progress')}>
+          <div className="flex items-center gap-2">
+            <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 flex items-center justify-center">
+              <Icon name="trend" size={18} />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">Progreso con Tendencia</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Comparado con el mes anterior</p>
+            </div>
+          </div>
+          <button className="text-slate-400 touch-target"><Icon name={collapsed.progress ? 'chevronDown' : 'chevronUp'} size={20} /></button>
+        </div>
+
+        {!collapsed.progress && (
+          <div className="mt-4 space-y-3 pt-2 border-t border-slate-100 dark:border-slate-700">
+            {ex.areas.map((ar) => {
+              const st = STATUS[statusOf(ar.pct)];
+              const diff = ar.pct - ar.prevPct;
+              return (
+                <div key={ar.name}>
+                  <div className="flex items-center justify-between text-xs font-bold">
+                    <span className="text-slate-900 dark:text-white text-sm">{ar.name}</span>
+                    <div className="flex items-center gap-1.5">
+                      {ar.trend === 'up' && <span className="flex items-center text-emerald-600 dark:text-emerald-400 text-[11px]"><Icon name="trendUp" size={14} /> +{diff}%</span>}
+                      {ar.trend === 'down' && <span className="flex items-center text-red-600 dark:text-red-400 text-[11px]"><Icon name="trendDown" size={14} /> {diff}%</span>}
+                      {ar.trend === 'same' && <span className="flex items-center text-slate-400 text-[11px]"><Icon name="minus" size={14} /> Igual</span>}
+                      <span className={`rounded-full border px-2 py-0.5 ${st.chip}`}>{ar.pct}%</span>
+                    </div>
+                  </div>
+                  <div className="mt-1.5 h-2.5 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
+                    <div className={`h-full rounded-full ${st.bar}`} style={{ width: ar.pct + '%' }} />
+                  </div>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{ar.note}</p>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Tarjeta Colapsable: Alerta de Refuerzo */}
+      <section id="recs" className="rounded-3xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 ap-box p-4 shadow-sm fade-up scroll-mt-6">
+        <div className="flex items-center justify-between cursor-pointer" onClick={() => toggleCol('recs')}>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center">
+              <Icon name="alert" size={20} />
+            </div>
+            <div>
+              <p className="text-[10px] font-bold tracking-widest text-amber-600 dark:text-amber-300">REFUERZO EN CASA</p>
+              <p className="text-base font-bold text-slate-900 dark:text-white">{s.alert.subject}</p>
+            </div>
+          </div>
+          <button className="text-amber-700 touch-target"><Icon name={collapsed.recs ? 'chevronDown' : 'chevronUp'} size={20} /></button>
+        </div>
+
+        {!collapsed.recs && (
+          <div className="mt-3 pt-3 border-t border-amber-200/60 dark:border-amber-800/60 space-y-3">
+            <p className="text-sm text-amber-800 dark:text-amber-200 font-semibold">Tema: “{s.alert.topic}”</p>
+            <div className="rounded-2xl bg-white/80 dark:bg-slate-900/40 p-3 border border-amber-100">
+              <p className="text-xs text-slate-700 dark:text-slate-200">{s.alert.rec}</p>
+            </div>
+            <button 
+              onClick={(e) => {
+                e.stopPropagation();
+                onGo('progress#recs');
+              }} 
+              className="w-full rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm py-3 flex items-center justify-center gap-2 touch-target cursor-pointer"
+            >
+              Ver recomendaciones para casa <Icon name="arrowRight" size={16} />
+            </button>
+          </div>
+        )}
+      </section>
+
+      {/* Tarjeta Colapsable: Última Calificación */}
+      <section className={`${CARD} p-4 fade-up`}>
+        <div className="flex items-center justify-between cursor-pointer" onClick={() => toggleCol('lastGrade')}>
+          <div className="flex items-center gap-3">
+            <GradeBox grade={s.last.grade} size="w-12 h-12" text="text-xl" />
+            <div>
+              <p className="text-xs font-bold text-slate-400">ÚLTIMA CALIFICACIÓN</p>
+              <p className="text-base font-bold text-slate-900 dark:text-white">{s.last.subject}</p>
+            </div>
+          </div>
+          <button className="text-slate-400 touch-target"><Icon name={collapsed.lastGrade ? 'chevronDown' : 'chevronUp'} size={20} /></button>
+        </div>
+
+        {!collapsed.lastGrade && (
+          <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 space-y-3">
+            <p className="text-xs text-slate-500">{s.last.activity} · <b className="text-emerald-600">{s.last.gradeLabel}</b></p>
+            <div className="rounded-2xl bg-slate-50 dark:bg-slate-900/60 p-3 text-sm italic text-slate-700 dark:text-slate-200">
+              “{s.last.obs}”
+            </div>
+            <button onClick={onOpenDetail} className="w-full rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm py-3 flex items-center justify-center gap-2 touch-target">
+              Ver detalle completo y desglosado <Icon name="arrowRight" size={16} />
+            </button>
+          </div>
+        )}
+      </section>
+
+      {/* Evidencias con Contexto Completo */}
+      <section className="fade-up">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 flex items-center justify-center">
+              <Icon name="camera" size={18} />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">Evidencias con Contexto</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Área, docente y descripción breve</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex gap-3 overflow-x-auto no-scrollbar -mx-4 px-4 pb-2 snap-x">
+          {s.evidences.map((ev, idx) => (
+            <button
+              key={ev.id}
+              onClick={() => onZoomSlider(s.evidences, idx)}
+              className={`${CARD} snap-start flex-shrink-0 w-52 overflow-hidden text-left active:scale-[.98] transition`}
+            >
+              <div className="relative">
+                <SafeImg src={ev.img} alt={ev.title} className="w-full h-28" />
+                <span className="absolute top-2 left-2 text-[10px] font-bold bg-indigo-600 text-white rounded-full px-2 py-0.5">{ev.area}</span>
+              </div>
+              <div className="p-3 space-y-1">
+                <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{ev.title}</p>
+                <p className="text-[11px] text-indigo-600 dark:text-indigo-300 font-semibold">{ev.teacher}</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">{ev.desc}</p>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/* =====================================================
+   MODAL: DETALLE COMPLETO Y DESGLOSADO (evaluaciones y actividades)
+   ===================================================== */
+function EvaluationDetail({ student, item, confirmation, onConfirm, onClose, onZoom, onGoChat, onGoRecs }) {
+  const done = !!confirmation;
+  const [parentNote, setParentNote] = useState('');
+  const t = GTONE[item.grade] || GTONE.A;
+  const isEval = item.type === 'Evaluación';
+
+  const handleConfirmSubmit = (e) => {
+    e.preventDefault();
+    onConfirm(parentNote);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex justify-center bg-slate-900/50" role="dialog" aria-modal="true">
+      <div className="w-full max-w-md h-full overflow-y-auto bg-slate-50 dark:bg-slate-900 slide-in shadow-2xl">
+        <div className="sticky top-0 z-10 bg-slate-50/95 dark:bg-slate-900/95 backdrop-blur px-4 py-3 flex items-center gap-3 border-b border-slate-100 dark:border-slate-800">
+          <button onClick={onClose} aria-label="Volver" className="w-10 h-10 rounded-full bg-white dark:bg-slate-800 ap-card border border-slate-100 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 touch-target">
+            <Icon name="arrowLeft" size={20} />
+          </button>
+          <div className="leading-tight">
+            <p className="text-[10px] font-bold tracking-widest text-slate-400">{isEval ? 'DESGLOSE DE EVALUACIÓN' : 'DESGLOSE DE ACTIVIDAD'}</p>
+            <p className="text-sm font-bold text-slate-800 dark:text-slate-100">{student.name}</p>
+          </div>
+        </div>
+
+        <div className="px-4 py-4 space-y-4 pb-12">
+          <section className={`${CARD} p-4`}>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white leading-snug">{item.title}</h2>
+            <div className="mt-3 space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+              <p><Icon name="book" size={14} className="inline mr-1 text-indigo-500" /> Curso: <b>{item.subject}</b></p>
+              <p><Icon name="calendar" size={14} className="inline mr-1 text-indigo-500" /> Fecha: <b>{item.date}</b></p>
+              <p><Icon name="user" size={14} className="inline mr-1 text-indigo-500" /> Docente: <b>{item.teacher}</b></p>
+              <p><Icon name="clipboard" size={14} className="inline mr-1 text-indigo-500" /> Tipo: <b>{item.type}</b></p>
+            </div>
+          </section>
+
+          <section className={`rounded-3xl border p-4 flex items-center gap-4 ap-box ${t.wrap}`}>
+            <div className={`w-16 h-16 rounded-2xl text-white text-3xl font-black flex items-center justify-center ${t.solid}`}>{item.grade}</div>
+            <div>
+              <p className={`text-[10px] font-bold tracking-widest ${t.label}`}>LOGRO GLOBAL</p>
+              <p className={`text-lg font-extrabold ${t.title}`}>{item.gradeLabel}</p>
+            </div>
+          </section>
+
+          <section className={`${CARD} p-4`}>
+            <div className="flex items-center gap-2 mb-2">
+              <Icon name="bulb" size={18} className="text-indigo-500" />
+              <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">Comentario del docente</h3>
+            </div>
+            <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-200">{item.comment}</p>
+          </section>
+
+          <section className={`${CARD} p-4 space-y-3`}>
+            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">Desglose de la Nota por Criterios</h3>
+            <div className="space-y-2">
+              {item.rubric.map((r, i) => (
+                <div key={i} className="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700 text-xs">
+                  <span className="font-semibold text-slate-800 dark:text-slate-200">{r.criterion}</span>
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    <span className="text-slate-500">{r.label || RUBRIC_LABEL[r.level]}</span>
+                    <span className={`font-bold border px-2 py-0.5 rounded-lg ${(GTONE[r.level] || GTONE.A).chip}`}>{r.level}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className={`${CARD} p-4 space-y-3`}>
+            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">Evolución en {item.subject}</h3>
+            <div className="flex items-center justify-between pt-2">
+              {item.history.map((h, i) => (
+                <div key={i} className="flex flex-col items-center gap-1">
+                  <span className="text-[10px] text-slate-400">{h.date}</span>
+                  <div className={`w-9 h-9 rounded-xl font-bold text-xs flex items-center justify-center border ${(GTONE[h.grade] || GTONE.A).chip}`}>
+                    {h.grade}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className={`${CARD} p-3`}>
+            <div className="relative rounded-2xl overflow-hidden">
+              <SafeImg src={item.img} alt={`Evidencia: ${item.title}`} className="w-full h-44" />
+              <button onClick={() => onZoom(item.img)} className="absolute bottom-2 right-2 bg-white/90 dark:bg-slate-900/90 text-indigo-700 text-xs font-bold px-3 py-1.5 rounded-full shadow flex items-center gap-1 touch-target">
+                <Icon name="zoomIn" size={14} /> Ver foto completa
+              </button>
+            </div>
+          </section>
+
+          <section className={`${CARD} p-4 space-y-3`}>
+            <div className="flex items-center gap-2">
+              <Icon name="shield" size={18} className="text-indigo-500" />
+              <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">Acuse de Recibo del Apoderado</h3>
+            </div>
+
+            {done ? (
+              <div className="space-y-3 pop">
+                <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 text-xs font-bold text-center">
+                  ✓ Confirmado hoy a las {confirmation.time}
+                </div>
+                {confirmation.note && (
+                  <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 text-xs italic text-slate-600 dark:text-slate-300">
+                    Nota enviada al docente: “{confirmation.note}”
+                  </div>
+                )}
+                <div className="pt-2 grid grid-cols-2 gap-2">
+                  <button onClick={onGoChat} className="p-2.5 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center gap-1.5 touch-target">
+                    <Icon name="chat" size={14} /> Escribir al docente
+                  </button>
+                  <button onClick={onGoRecs} className="p-2.5 rounded-xl bg-amber-50 text-amber-700 font-bold text-xs flex items-center justify-center gap-1.5 touch-target">
+                    <Icon name="bulb" size={14} /> Ver tareas en casa
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleConfirmSubmit} className="space-y-3">
+                <textarea
+                  value={parentNote}
+                  onChange={(e) => setParentNote(e.target.value)}
+                  aria-label="Nota opcional al docente"
+                  placeholder="Escribe una nota breve opcional al profesor (ej: Reforzaremos este tema en casa el fin de semana)..."
+                  className="w-full rounded-2xl p-3 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
+                  rows="2"
+                />
+                <button type="submit" className="w-full rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm py-3.5 flex items-center justify-center gap-2 touch-target">
+                  <Icon name="checkCheck" size={18} /> Marcar como Enterado
+                </button>
+              </form>
+            )}
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* =====================================================
+   PESTAÑA 2: ACTIVIDADES (día a día + evidencias + calendario)
+   ===================================================== */
+function Activity({ studentIdx, setStudentIdx, onZoom, onOpenDetail, confirmed }) {
+  const s = STUDENTS[studentIdx];
+  const ex = EXTRA[s.id];
+  const [seg, setSeg] = useState('feed');
+  const [area, setArea] = useState('Todas');
+  const [selDate, setSelDate] = useState(null);
+  const [calOpen, setCalOpen] = useState(false);
+  const listRef = useRef(null);
+
+  useEffect(() => { setArea('Todas'); }, [studentIdx]);
+
+  const pickDate = (d) => {
+    setSelDate(d);
+    setCalOpen(false);
+    setTimeout(() => { if (listRef.current) listRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
+  };
+
+  const list = ex.activities.filter((a) => (area === 'Todas' || a.area === area) && (!selDate || sameDay(a.date, selDate)));
+  const today = ex.activities.filter((a) => a.date === TODAY);
+  const todayAreas = [...new Set(today.map((a) => a.area))].join(', ');
+
+  const groups = [];
+  list.forEach((a) => {
+    const g = groups.find((x) => x.date === a.date);
+    if (g) g.items.push(a); else groups.push({ date: a.date, items: [a] });
+  });
+
+  return (
+    <div className="px-4 pt-5 space-y-4">
+      <div>
+        <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">Actividades</h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Lo que {s.name.split(' ')[0]} hizo en el colegio, día a día.</p>
+      </div>
+
+      <StudentSwitch idx={studentIdx} set={setStudentIdx} />
+
+      <section key={s.id + 'jor'} className="rounded-3xl bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-100 dark:border-indigo-800 ap-box p-4 flex items-center gap-3 fade-up">
+        <div className="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center flex-shrink-0"><Icon name="clipboard" size={22} /></div>
+        <div className="leading-tight">
+          <p className="text-[10px] font-bold tracking-widest text-indigo-500 dark:text-indigo-300">RESUMEN DE LA JORNADA</p>
+          <p className="text-sm font-bold text-indigo-800 dark:text-indigo-100">Hoy realizó {today.length} {today.length === 1 ? 'actividad' : 'actividades'}</p>
+          <p className="text-xs text-indigo-700 dark:text-indigo-200">{todayAreas}</p>
+        </div>
+      </section>
+
+      <section className={`${CARD} p-3 space-y-1`}>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setCalOpen((o) => !o)}
+            aria-expanded={calOpen}
+            className="flex-1 flex items-center gap-3 text-left touch-target"
+          >
+            <div className="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 flex items-center justify-center flex-shrink-0"><Icon name="calendar" size={20} /></div>
+            <div className="min-w-0 flex-1 leading-tight">
+              <p className="text-[10px] font-bold tracking-widest text-slate-400">FILTRAR POR FECHA</p>
+              <p className="text-sm font-bold text-slate-900 dark:text-white capitalize truncate">{selDate ? fmtSel(selDate) : 'Todas las fechas'}</p>
+            </div>
+            <Icon name={calOpen ? 'chevronUp' : 'chevronDown'} size={20} className="text-slate-400 flex-shrink-0" />
+          </button>
+          {selDate && (
+            <button onClick={() => setSelDate(null)} aria-label="Quitar filtro de fecha" className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 flex items-center justify-center flex-shrink-0">
+              <Icon name="x" size={18} />
+            </button>
+          )}
+        </div>
+        {calOpen && <CalendarFilter activities={ex.activities} value={selDate} onPick={pickDate} onClear={() => { setSelDate(null); setCalOpen(false); }} />}
+      </section>
+
+      <Segments items={[{ id: 'feed', label: 'Actividades' }, { id: 'evid', label: 'Evidencias' }]} value={seg} onChange={setSeg} />
+      <Chips items={['Todas', ...ex.areas.map((a) => a.name)].map((n) => ({ id: n, label: n }))} value={area} onChange={setArea} />
+
+      <div ref={listRef} className="scroll-mt-4 space-y-4">
+        {selDate && list.length > 0 && (
+          <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            {list.length} {list.length === 1 ? 'actividad' : 'actividades'} el <span className="capitalize">{fmtSel(selDate)}</span>
+          </p>
+        )}
+
+        {seg === 'feed' && groups.map((g) => (
+          <div key={g.date}>
+            <p className="text-[11px] font-bold tracking-widest text-slate-400 mb-2 uppercase">{g.date === TODAY ? 'Hoy · ' + g.date : g.date}</p>
+            <div className="space-y-2.5">
+              {g.items.map((a) => {
+                const ack = confirmed[`${s.id}:${a.id}`];
+                return (
+                  <article key={a.id} className={`${CARD} p-3 space-y-3 fade-up`}>
+                    <div className="flex gap-3">
+                      <button onClick={() => onZoom(a.img)} aria-label={`Ver evidencia: ${a.title}`} className="flex-shrink-0 active:scale-95 transition">
+                        <SafeImg src={a.img} alt={a.title} className="w-20 h-20 rounded-2xl" />
+                      </button>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[11px] font-bold text-indigo-600 dark:text-indigo-300">{a.area}</p>
+                        <p className="text-sm font-bold text-slate-900 dark:text-white leading-snug">{a.title}</p>
+                        <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">{a.desc}</p>
+                        <div className="mt-1.5 flex flex-wrap gap-1.5">
+                          <span className="text-[10px] font-bold text-slate-500 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 rounded-full px-2 py-0.5">{a.type}</span>
+                          {a.logro && <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 rounded-full px-2 py-0.5">Logro destacado</span>}
+                          {ack && <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 rounded-full px-2 py-0.5">✓ Enterado</span>}
+                        </div>
+                      </div>
+                    </div>
+                    <button onClick={() => onOpenDetail(s.id, a.id)} className="w-full rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-2.5 flex items-center justify-center gap-2 touch-target">
+                      Ver detalle completo y desglosado <Icon name="arrowRight" size={14} />
+                    </button>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+
+        {seg === 'evid' && (
+          <div className="grid grid-cols-2 gap-3">
+            {list.map((a) => (
+              <button key={a.id} onClick={() => onZoom(a.img)} className={`${CARD} overflow-hidden text-left active:scale-[.98] transition`} aria-label={`Ver evidencia: ${a.title}`}>
+                <div className="relative">
+                  <SafeImg src={a.img} alt={a.title} className="w-full h-28" />
+                  <span className="absolute top-2 left-2 text-[11px] font-bold bg-white/90 dark:bg-slate-900/90 text-indigo-700 dark:text-indigo-200 rounded-full px-2 py-0.5">{a.date}</span>
+                </div>
+                <div className="p-2.5">
+                  <p className="text-[11px] font-bold text-indigo-600 dark:text-indigo-300">{a.area}</p>
+                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-snug">{a.title}</p>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {list.length === 0 && (
+          <div className={`${CARD} p-6 text-center space-y-3`}>
+            <Icon name="calendar" size={30} className="mx-auto text-slate-400" />
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              {selDate ? <>No hay actividades registradas el <span className="capitalize">{fmtSel(selDate)}</span>.</> : 'No hay actividades en esta área.'}
+            </p>
+            {selDate && (
+              <button onClick={() => setSelDate(null)} className="px-4 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-200 text-xs font-bold touch-target">Ver todas las fechas</button>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* =====================================================
+   PESTAÑA 3: CHAT
+   ===================================================== */
+function ChatRoom({ chat, onBack, onSend }) {
+  const [text, setText] = useState('');
+  const [searchMsg, setSearchMsg] = useState('');
+  const [showSearch, setShowSearch] = useState(false);
+  const endRef = useRef(null);
+
+  const quickReplies = ['Gracias, profesor', '¿Podemos coordinar una reunión?', 'Enterada, tomaremos nota'];
+
+  const submit = (e) => {
+    if (e) e.preventDefault();
+    const t = text.trim();
+    if (!t) return;
+    onSend(chat.id, t);
+    setText('');
+  };
+
+  const sendQuick = (q) => {
+    onSend(chat.id, q);
+  };
+
+  const handleAttachFile = () => {
+    alert('Simulación: Selecciona una foto o documento de la tarea realizada en casa.');
+  };
+
+  const displayMessages = chat.messages.filter((m) => !searchMsg || (m.text && m.text.toLowerCase().includes(searchMsg.toLowerCase())));
+
+  return (
+    <div className="fixed inset-0 z-40 flex justify-center bg-slate-200 dark:bg-slate-950">
+      <div className="w-full max-w-md h-full flex flex-col bg-slate-50 dark:bg-slate-900 shadow-2xl slide-in">
+        <div className="px-3 py-3 bg-white dark:bg-slate-800 border-b border-slate-100 dark:border-slate-700 ap-nav space-y-2">
+          <div className="flex items-center gap-3">
+            <button onClick={onBack} className="w-9 h-9 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200 touch-target">
+              <Icon name="arrowLeft" size={20} />
+            </button>
+            <Avatar photo={TEACHER_PHOTO[chat.id]} initials={chat.initials} tone="bg-indigo-100 text-indigo-700" size="w-10 h-10" online />
+            <div className="min-w-0 flex-1 leading-tight">
+              <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{chat.teacher}</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{chat.hours}</p>
+            </div>
+            <button onClick={() => setShowSearch(!showSearch)} className="text-slate-500 touch-target">
+              <Icon name="search" size={18} />
+            </button>
+          </div>
+
+          {showSearch && (
+            <input
+              type="text"
+              value={searchMsg}
+              onChange={(e) => setSearchMsg(e.target.value)}
+              placeholder="Buscar en la conversación..."
+              className="w-full rounded-xl px-3 py-1.5 text-xs bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none"
+            />
+          )}
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-2.5">
+          {displayMessages.map((m) => {
+            if (m.day) return <div key={m.id} className="text-center text-[11px] text-slate-400 py-1">{m.day}</div>;
+            const mine = m.from === 'me';
+            return (
+              <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'} fade-up`}>
+                <div className={`max-w-[80%] rounded-3xl px-4 py-2.5 text-xs shadow-sm ${mine ? 'bg-indigo-600 text-white rounded-br-lg' : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-100 dark:border-slate-700 rounded-bl-lg'}`}>
+                  <p className="leading-relaxed">{m.text}</p>
+                  <span className="block text-[9px] mt-1 text-right opacity-70">{m.time}</span>
+                </div>
+              </div>
+            );
+          })}
+          <div ref={endRef} />
+        </div>
+
+        <div className="px-3 py-2 bg-white dark:bg-slate-800 border-t border-slate-100 dark:border-slate-700 flex gap-2 overflow-x-auto no-scrollbar">
+          {quickReplies.map((q, i) => (
+            <button key={i} onClick={() => sendQuick(q)} className="flex-shrink-0 text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 px-3 py-1.5 rounded-full border border-indigo-100 touch-target">
+              {q}
+            </button>
+          ))}
+        </div>
+
+        <form onSubmit={submit} className="flex items-center gap-2 px-3 py-3 bg-white dark:bg-slate-800">
+          <button type="button" onClick={handleAttachFile} className="text-slate-400 touch-target">
+            <Icon name="paperclip" size={20} />
+          </button>
+          <input
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Escribir mensaje..."
+            className="flex-1 rounded-full bg-slate-100 dark:bg-slate-900 px-4 py-2.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none"
+          />
+          <button type="submit" disabled={!text.trim()} className="w-10 h-10 rounded-full bg-indigo-600 text-white flex items-center justify-center disabled:opacity-40 touch-target">
+            <Icon name="send" size={18} />
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+/* =====================================================
+   PESTAÑA 4: NOTIFICACIONES (Alertas + Comunicados)
+   ===================================================== */
+function Comms({ comms, setComms }) {
+  const [f, setF] = useState('todos');
+  const shown = comms.filter((c) => f === 'todos' || (f === 'urg' && c.urgent) || (f === 'pend' && !c.confirmed));
+  const confirm = (id) => setComms((p) => p.map((c) => (c.id === id ? { ...c, confirmed: nowTime() } : c)));
+  return (
+    <div className="px-4 pt-4 space-y-4">
+      <div>
+        <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">Comunicados</h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Un solo canal con los avisos del colegio y tus docentes, ordenados por grado o aula.</p>
+      </div>
+      <Chips items={[{ id: 'todos', label: 'Todos' }, { id: 'urg', label: 'Urgentes' }, { id: 'pend', label: 'Sin confirmar' }]} value={f} onChange={setF} />
+      {shown.length === 0 && <div className={`${CARD} p-8 text-center`}><Icon name="inbox" size={32} className="mx-auto text-slate-400 mb-2" /><p className="text-sm text-slate-500">No hay comunicados en esta categoría.</p></div>}
+      <div className="space-y-2.5">
+        {shown.map((c) => (
+          <article key={c.id} className={`${CARD} p-4 ${c.urgent && !c.confirmed ? 'ring-2 ring-amber-300 dark:ring-amber-700' : ''}`}>
+            <div className="flex items-center gap-2 flex-wrap">
+              {c.urgent && <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 rounded-full px-2 py-0.5">Información urgente</span>}
+              <span className="text-[10px] font-bold text-indigo-700 dark:text-indigo-200 bg-indigo-50 dark:bg-indigo-900/40 rounded-full px-2 py-0.5">{c.aud}</span>
+              <span className="text-[11px] text-slate-400 ml-auto">{c.when}</span>
+            </div>
+            <p className="text-sm font-bold text-slate-900 dark:text-white mt-2">{c.title}</p>
+            <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">{c.text}</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 flex items-center gap-1"><Icon name="megaphone" size={12} /> {c.from}</p>
+            {c.confirmed ? (
+              <p className="mt-3 text-xs font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5"><Icon name="checkCheck" size={14} /> Lectura confirmada · {c.confirmed}</p>
+            ) : (
+              <button onClick={() => confirm(c.id)} className="mt-3 w-full rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[.98] transition text-white font-semibold text-sm py-3 flex items-center justify-center gap-2 touch-target"><Icon name="check" size={16} /> Confirmar lectura</button>
+            )}
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Alerts({ alerts, setAlerts, onGo }) {
+  const [filter, setFilter] = useState('todas');
+  const filters = [{ id: 'todas', label: 'Todas' }, ...Object.entries(TYPE_STYLES).map(([id, v]) => ({ id, label: v.label }))];
+  const shown = alerts.filter((a) => filter === 'todas' || a.type === filter);
+  const unread = alerts.filter((a) => !a.read).length;
+
+  const markRead = (id) => setAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, read: true } : a)));
+  const markAll = () => setAlerts((prev) => prev.map((a) => ({ ...a, read: true })));
+
+  const groups = [];
+  shown.forEach((a) => {
+    const g = groups.find((x) => x.when === a.when);
+    if (g) g.items.push(a);
+    else groups.push({ when: a.when, items: [a] });
+  });
+  groups.forEach((g) => g.items.sort((x, y) => TYPE_STYLES[x.type].pr - TYPE_STYLES[y.type].pr));
+  const nameOf = (id) => (id === 'ambos' ? 'Ambos hijos' : STUDENTS.find((s) => s.id === id).name.split(' ')[0]);
+
+  return (
+    <div className="px-4 pt-5">
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">Notificaciones</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">Lo importante primero: dificultades, recomendaciones y avances.</p>
+        </div>
+        {unread > 0 && (
+          <button onClick={markAll} className="text-xs font-bold text-indigo-600 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-900/40 rounded-full px-3 py-2 flex-shrink-0 touch-target">
+            Marcar todo leído
+          </button>
+        )}
+      </div>
+
+      <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 py-4">
+        {filters.map((f) => (
+          <button
+            key={f.id}
+            onClick={() => setFilter(f.id)}
+            className={`flex-shrink-0 rounded-full px-4 py-2 text-xs font-bold border transition touch-target ${
+              filter === f.id
+                ? 'bg-indigo-600 text-white border-indigo-600'
+                : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+            }`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
+      {groups.length === 0 && (
+        <div className={`${CARD} p-8 text-center`}>
+          <Icon name="inbox" size={32} className="mx-auto text-slate-400 mb-2" />
+          <p className="text-sm text-slate-500 dark:text-slate-400">No hay avisos en esta categoría.</p>
+        </div>
+      )}
+
+      <div className="space-y-5">
+        {groups.map((g) => (
+          <div key={g.when}>
+            <p className="text-[11px] font-bold tracking-widest text-slate-400 mb-2 uppercase">{g.when}</p>
+            <div className="space-y-2.5">
+              {g.items.map((a) => {
+                const st = TYPE_STYLES[a.type];
+                return (
+                  <button
+                    key={a.id}
+                    onClick={() => { markRead(a.id); if (a.to) onGo(a.to, a.student); }}
+                    className={`${CARD} w-full p-3.5 flex items-start gap-3 text-left active:scale-[.99] transition ${a.read ? 'opacity-80' : ''} ${a.type === 'dificultad' && !a.read ? 'ring-2 ring-amber-300 dark:ring-amber-700' : ''}`}
+                  >
+                    <div className={`w-11 h-11 rounded-2xl border flex items-center justify-center flex-shrink-0 ${st.box}`}>
+                      <Icon name={st.icon} size={20} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-sm font-bold text-slate-900 dark:text-white leading-snug">{a.title}</p>
+                        {!a.read && <span className="w-2.5 h-2.5 rounded-full bg-indigo-600 flex-shrink-0 mt-1" aria-label="Sin leer" />}
+                      </div>
+                      <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">{a.text}</p>
+                      <div className="mt-2 flex items-center gap-2">
+                        <span className="text-[10px] font-bold text-slate-500 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 rounded-full px-2 py-0.5">{st.label}</span>
+                        <span className="text-[10px] font-semibold text-indigo-600 dark:text-indigo-300">{nameOf(a.student)}</span>
+                        {a.to && <span className="ml-auto text-[11px] font-bold text-indigo-600 dark:text-indigo-300">Ver →</span>}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Notices({ seg, setSeg, alerts, setAlerts, comms, setComms, onGo }) {
+  const items = [
+    { id: 'notif', label: 'Alertas', n: alerts.filter((a) => !a.read).length },
+    { id: 'comms', label: 'Comunicados', n: comms.filter((c) => !c.confirmed).length }
+  ];
+  return (
+    <div>
+      <div className="px-4 pt-5"><Segments items={items} value={seg} onChange={setSeg} /></div>
+      {seg === 'notif' && <Alerts alerts={alerts} setAlerts={setAlerts} onGo={onGo} />}
+      {seg === 'comms' && <Comms comms={comms} setComms={setComms} />}
+    </div>
+  );
+}
+
+/* =====================================================
+   PESTAÑA 5: PERFIL (+ suscripción y redes sociales)
+   ===================================================== */
+function Profile({ settings, setSettings }) {
+  const [plansOpen, setPlansOpen] = useState(false);
+  const setNotif = (k, v) => setSettings((p) => ({ ...p, notifs: { ...p.notifs, [k]: v } }));
+  const plan = PLANS.find((p) => p.id === settings.plan) || PLANS[0];
+  const isTop = plan.id === PLANS[PLANS.length - 1].id;
+  const fontOptions = [
+    { id: 'normal', label: 'Normal', px: 15 },
+    { id: 'large', label: 'Grande', px: 19 },
+    { id: 'xl', label: 'Extra Grande', px: 23 }
+  ];
+  return (
+    <div className="px-4 pt-5 space-y-4">
+      <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">Perfil</h1>
+
+      <section className={`${CARD} p-4`}>
+        <div className="flex items-center gap-3">
+          <Avatar initials="CQ" tone="bg-indigo-600 text-white" size="w-16 h-16" text="text-xl" online />
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold tracking-widest text-indigo-500 dark:text-indigo-300">APODERADA</p>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white leading-tight">Carmen Quispe Huamán</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Madre de Mateo y Sofía Quispe</p>
+          </div>
+        </div>
+        <div className="mt-3 space-y-2 text-sm">
+          <p className="flex items-center gap-2 text-slate-700 dark:text-slate-200"><Icon name="phone" size={16} className="text-indigo-500" /> +51 987 654 321</p>
+          <p className="flex items-center gap-2 text-slate-700 dark:text-slate-200"><Icon name="mail" size={16} className="text-indigo-500" /> carmen.quispe@correo.pe</p>
+        </div>
+      </section>
+
+      <section className={`${CARD} p-4 space-y-3`} aria-label="Suscripción">
+        <div className="flex items-center justify-between">
+          <p className="text-[10px] font-bold tracking-widest text-slate-400">SUSCRIPCIÓN</p>
+          <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 rounded-full px-2 py-0.5">Activa</span>
+        </div>
+        <div className="rounded-2xl bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-100 dark:border-indigo-800 ap-box p-4 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs font-bold text-indigo-600 dark:text-indigo-300">Plan {plan.name}</p>
+            <p className="text-3xl font-black text-indigo-800 dark:text-white leading-none mt-1.5">S/ {plan.price.toFixed(2)}<span className="text-sm font-bold text-slate-500 dark:text-slate-300"> / mes</span></p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">Precio mensual · se factura cada mes</p>
+          </div>
+          <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center flex-shrink-0"><Icon name="card" size={22} /></div>
+        </div>
+        <ul className="space-y-1.5">
+          {plan.features.map((f) => (
+            <li key={f} className="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-200"><Icon name="check" size={14} className="mt-0.5 text-emerald-500 flex-shrink-0" strokeWidth={3} /> {f}</li>
+          ))}
+        </ul>
+        {isTop ? (
+          <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300 text-center py-2">Ya tienes el nivel más alto de suscripción.</p>
+        ) : (
+          <button onClick={() => setPlansOpen(true)} className="w-full rounded-2xl bg-amber-500 hover:bg-amber-600 active:scale-[.98] transition text-white font-bold text-sm py-3.5 flex items-center justify-center gap-2 touch-target">
+            <Icon name="crown" size={18} /> Subir de nivel
+          </button>
+        )}
+      </section>
+
+      <section className={`${CARD} px-4 py-2`}>
+        <p className="text-[10px] font-bold tracking-widest text-slate-400 pt-2">APARIENCIA</p>
+        <SettingRow
+          icon={settings.dark ? 'moon' : 'sun'}
+          title={settings.dark ? 'Modo oscuro' : 'Modo claro'}
+          desc="Cambia los colores de toda la aplicación"
+        >
+          <Toggle checked={settings.dark} onChange={(v) => setSettings((p) => ({ ...p, dark: v }))} label="Activar modo oscuro" />
+        </SettingRow>
+      </section>
+
+      <section className={`${CARD} px-4 py-3`}>
+        <p className="text-[10px] font-bold tracking-widest text-slate-400">ACCESIBILIDAD</p>
+        <div className="py-3">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300 flex items-center justify-center">
+              <Icon name="type" size={20} />
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">Tamaño de fuente</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Ajusta el tamaño del texto en toda la app</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Tamaño de fuente">
+            {fontOptions.map((o) => {
+              const active = settings.font === o.id;
+              return (
+                <button
+                  key={o.id}
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setSettings((p) => ({ ...p, font: o.id }))}
+                  className={`rounded-2xl py-2.5 flex flex-col items-center gap-0.5 border transition touch-target ${
+                    active
+                      ? 'bg-indigo-600 border-indigo-600 text-white'
+                      : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                  }`}
+                >
+                  <span style={{ fontSize: o.px + 'px', lineHeight: 1.1 }} className="font-bold">Aa</span>
+                  <span className="text-[11px] font-semibold">{o.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div className="border-t border-slate-100 dark:border-slate-700">
+          <SettingRow icon="contrast" title="Alto contraste" desc="Bordes marcados y texto más oscuro/claro">
+            <Toggle checked={settings.contrast} onChange={(v) => setSettings((p) => ({ ...p, contrast: v }))} label="Activar alto contraste" />
+          </SettingRow>
+        </div>
+        <div className="border-t border-slate-100 dark:border-slate-700">
+          <SettingRow icon="sparkles" title="Reducir animaciones" desc="Menos movimiento en pantalla">
+            <Toggle checked={!!settings.reduceMotion} onChange={(v) => setSettings((p) => ({ ...p, reduceMotion: v }))} label="Reducir animaciones" />
+          </SettingRow>
+        </div>
+      </section>
+
+      <section className={`${CARD} px-4 py-2`}>
+        <p className="text-[10px] font-bold tracking-widest text-slate-400 pt-2">NOTIFICACIONES PUSH</p>
+        <div className="divide-y divide-slate-100 dark:divide-slate-700">
+          <SettingRow icon="book" title="Notas nuevas" desc="Aviso cuando se registre una calificación" tone="bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-300">
+            <Toggle checked={settings.notifs.grades} onChange={(v) => setNotif('grades', v)} label="Notificar notas nuevas" />
+          </SettingRow>
+          <SettingRow icon="chat" title="Mensajes del profesor" desc="Aviso por cada mensaje recibido">
+            <Toggle checked={settings.notifs.messages} onChange={(v) => setNotif('messages', v)} label="Notificar mensajes del profesor" />
+          </SettingRow>
+          <SettingRow icon="alert" title="Alertas preventivas" desc="Refuerzos, tareas y asistencia" tone="bg-amber-50 text-amber-600 dark:bg-amber-900/30 dark:text-amber-300">
+            <Toggle checked={settings.notifs.alerts} onChange={(v) => setNotif('alerts', v)} label="Notificar alertas preventivas" />
+          </SettingRow>
+        </div>
+      </section>
+
+      <section className={`${CARD} px-4 py-3`} aria-label="Redes sociales">
+        <p className="text-[10px] font-bold tracking-widest text-slate-400">SÍGUENOS EN NUESTRAS REDES</p>
+        <div className="divide-y divide-slate-100 dark:divide-slate-700">
+          {SOCIALS.map((so) => (
+            <a key={so.id} href={so.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 py-3 touch-target">
+              <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300 flex items-center justify-center flex-shrink-0">
+                <Icon name={so.icon} size={20} />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{so.name}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{so.handle}</p>
+              </div>
+              <Icon name="external" size={16} className="text-slate-400 flex-shrink-0" />
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <div className="flex flex-col items-center gap-2 pt-2 pb-4">
+        <Logo size={36} heading={false} />
+        <p className="text-center text-xs text-slate-400">v2.0 móvil</p>
+      </div>
+
+      {plansOpen && (
+        <PlansModal
+          currentId={plan.id}
+          onClose={() => setPlansOpen(false)}
+          onConfirm={(id) => setSettings((p) => ({ ...p, plan: id }))}
+        />
+      )}
+    </div>
+  );
+}
+
+/* =====================================================
+   SLIDER MODAL DE EVIDENCIAS FOTOGRÁFICAS
+   ===================================================== */
+function EvidenceSliderModal({ items, initialIdx, onClose }) {
+  const [idx, setIdx] = useState(initialIdx);
+  const cur = items[idx];
+
+  const prev = () => setIdx((p) => (p > 0 ? p - 1 : items.length - 1));
+  const next = () => setIdx((p) => (p < items.length - 1 ? p + 1 : 0));
+
+  return (
+    <div className="fixed inset-0 z-[70] bg-black/90 flex flex-col justify-between" role="dialog" aria-modal="true">
+      <div className="flex items-center justify-between p-4 text-white">
+        <div>
+          <p className="text-xs font-bold">{cur.area} · {cur.date}</p>
+          <p className="text-sm font-bold">{cur.title}</p>
+        </div>
+        <button onClick={onClose} className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center touch-target">
+          <Icon name="x" size={20} />
+        </button>
+      </div>
+
+      <div className="relative flex-1 flex items-center justify-center p-4">
+        <SafeImg src={cur.img} alt={cur.title} className="max-h-[70vh] w-full rounded-2xl object-contain" />
+        <button onClick={prev} className="absolute left-4 w-10 h-10 rounded-full bg-black/50 text-white flex items-center justify-center touch-target">
+          <Icon name="arrowLeft" size={20} />
+        </button>
+        <button onClick={next} className="absolute right-4 w-10 h-10 rounded-full bg-black/50 text-white flex items-center justify-center touch-target">
+          <Icon name="arrowRight" size={20} />
+        </button>
+      </div>
+
+      <div className="p-4 text-white text-center space-y-1">
+        <p className="text-xs font-semibold text-slate-300">{cur.teacher}</p>
+        <p className="text-xs text-slate-400">{cur.desc}</p>
+      </div>
+    </div>
+  );
+}
+
+/* =====================================================
+   NAVEGACIÓN INFERIOR PERSISTENTE
+   ===================================================== */
+function BottomNav({ tab, setTab, alertBadge }) {
+  const items = [
+    { id: 'home', label: 'Inicio', icon: 'home' },
+    { id: 'activity', label: 'Actividades', icon: 'clipboard' },
+    { id: 'chat', label: 'Chat', icon: 'chat' },
+    { id: 'alerts', label: 'Avisos', icon: 'bell', badge: alertBadge },
+    { id: 'profile', label: 'Perfil', icon: 'user' }
+  ];
+
+  return (
+    <nav className="ap-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-white/95 dark:bg-slate-800/95 backdrop-blur border-t border-slate-200 dark:border-slate-700" aria-label="Navegación principal">
+      <div className="grid grid-cols-5 px-1 pt-2 pb-3">
+        {items.map((it) => {
+          const active = tab === it.id;
+          return (
+            <button
+              key={it.id}
+              onClick={() => setTab(it.id)}
+              className={`relative flex flex-col items-center gap-0.5 py-1 transition touch-target ${active ? 'text-indigo-600 dark:text-indigo-300' : 'text-slate-400 dark:text-slate-500'}`}
+            >
+              <span className={`relative w-12 h-8 rounded-full flex items-center justify-center transition ${active ? 'bg-indigo-50 dark:bg-indigo-900/50' : ''}`}>
+                <Icon name={it.icon} size={22} strokeWidth={active ? 2.4 : 2} />
+                {it.badge > 0 && (
+                  <span className="absolute top-0 right-0 min-w-[1rem] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">{it.badge}</span>
+                )}
+              </span>
+              <span className={`text-[10px] ${active ? 'font-bold' : 'font-medium'}`}>{it.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
+/* =====================================================
+   APP PRINCIPAL
+   ===================================================== */
+function App() {
+  const [tab, setTab] = useState('home');
+  const [studentIdx, setStudentIdx] = useState(0);
+  const [detail, setDetail] = useState(null); // { sid, aid }
+  const [confirmed, setConfirmed] = useState({}); // `${sid}:${aid}` -> { time, note }
+
+  const [collapsed, setCollapsed] = useState({ progress: false, recs: false, lastGrade: false });
+  const toggleCol = (k) => setCollapsed((p) => ({ ...p, [k]: !p[k] }));
+
+  const [sliderData, setSliderData] = useState(null);
+  const [chats, setChats] = useState(INITIAL_CHATS);
+  const [activeChat, setActiveChat] = useState(null);
+  const [alerts, setAlerts] = useState(INITIAL_ALERTS);
+  const [comms, setComms] = useState(INITIAL_COMMS);
+  const [noticeSeg, setNoticeSeg] = useState('notif');
+  const [settings, setSettings] = useState(loadSettings);
+  const [showScaleModal, setShowScaleModal] = useState(false);
+
+  const student = STUDENTS[studentIdx];
+
+  const handleGo = (to, sid) => {
+    if (sid) {
+      const i = STUDENTS.findIndex((x) => x.id === sid);
+      if (i >= 0) setStudentIdx(i);
+    }
+    let [t, anchor] = to.split('#');
+    if (t === 'progress') { t = 'home'; anchor = anchor || 'progress'; }
+    if (t === 'comms' || t === 'notif') { setNoticeSeg(t); setTab('alerts'); } else setTab(t);
+    if (t === 'home') setCollapsed((prev) => ({ ...prev, recs: false, progress: false }));
+    if (anchor) {
+      setTimeout(() => {
+        const el = document.getElementById(anchor);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 150);
+    }
+  };
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('dark', settings.dark);
+    root.classList.toggle('hc', settings.contrast);
+    root.classList.toggle('reduce-motion', !!settings.reduceMotion);
+    root.style.fontSize = settings.font === 'normal' ? '16px' : settings.font === 'large' ? '18px' : '20px';
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
+  }, [settings]);
+
+  useEffect(() => { window.scrollTo(0, 0); }, [tab]);
+
+  useEffect(() => {
+    document.body.style.overflow = detail || sliderData || showScaleModal || activeChat ? 'hidden' : '';
+  }, [detail, sliderData, showScaleModal, activeChat]);
+
+  const sendMessage = (chatId, text) => {
+    const msg = { id: Date.now(), from: 'me', text, time: nowTime(), status: 'sent' };
+    setChats((prev) => prev.map((c) => (c.id === chatId ? { ...c, messages: [...c.messages, msg] } : c)));
+  };
+
+  const zoomOne = (img) => setSliderData({ items: [{ title: 'Evidencia', img, area: 'General', date: 'Hoy', teacher: '', desc: '' }], idx: 0 });
+  const openDetail = (sid, aid) => setDetail({ sid, aid });
+
+  const confirmItem = (st, act, item, note) => {
+    setConfirmed((p) => ({ ...p, [`${st.id}:${act.id}`]: { time: nowTime(), note } }));
+    setAlerts((prev) => [
+      { id: Date.now(), type: 'avance', student: st.id, title: 'Acuse de recibo enviado', text: `Confirmaste "${item.title}" (${item.grade}).`, when: 'Hoy', read: true },
+      ...prev
+    ]);
+  };
+
+  const currentChat = chats.find((c) => c.id === activeChat);
+  const unreadAlerts = alerts.filter((a) => !a.read).length;
+  const unreadComms = comms.filter((c) => !c.confirmed).length;
+
+  return (
+    <div className="max-w-md w-full min-h-screen shadow-2xl relative mx-auto bg-slate-50 dark:bg-slate-900 overflow-hidden font-sans pb-20 text-slate-800 dark:text-slate-100">
+      {tab === 'home' && (
+        <Home
+          studentIdx={studentIdx}
+          setStudentIdx={setStudentIdx}
+          onOpenDetail={() => openDetail(student.id, EXTRA[student.id].activities.find((a) => a.status === 'evaluada').id)}
+          onZoomSlider={(evs, idx) => setSliderData({ items: evs, idx })}
+          onGoAlerts={() => handleGo('notif')}
+          onGo={handleGo}
+          unreadAlerts={unreadAlerts}
+          onOpenScale={() => setShowScaleModal(true)}
+          collapsed={collapsed}
+          toggleCol={toggleCol}
+        />
+      )}
+
+      {tab === 'activity' && (
+        <Activity
+          studentIdx={studentIdx}
+          setStudentIdx={setStudentIdx}
+          onZoom={zoomOne}
+          onOpenDetail={openDetail}
+          confirmed={confirmed}
+        />
+      )}
+
+      {tab === 'chat' && !currentChat && (
+        <div className="px-4 pt-5 space-y-3">
+          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">Chat con el Docente</h1>
+          {chats.map((c) => (
+            <button key={c.id} onClick={() => setActiveChat(c.id)} className={`${CARD} w-full p-4 flex items-center gap-3 text-left touch-target`}>
+              <Avatar photo={TEACHER_PHOTO[c.id]} initials={c.initials} tone="bg-indigo-100 text-indigo-700" online />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-bold text-slate-900 dark:text-white">{c.teacher}</p>
+                <p className="text-xs text-indigo-600 dark:text-indigo-300 font-semibold">{c.subject} · {c.context}</p>
+                <p className="text-xs text-slate-400 mt-0.5">{c.hours}</p>
+              </div>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {tab === 'chat' && currentChat && (
+        <ChatRoom chat={currentChat} onBack={() => setActiveChat(null)} onSend={sendMessage} />
+      )}
+
+      {tab === 'alerts' && (
+        <Notices seg={noticeSeg} setSeg={setNoticeSeg} alerts={alerts} setAlerts={setAlerts} comms={comms} setComms={setComms} onGo={handleGo} />
+      )}
+
+      {tab === 'profile' && <Profile settings={settings} setSettings={setSettings} />}
+
+      <BottomNav tab={tab} setTab={setTab} alertBadge={unreadAlerts + unreadComms} />
+
+      {detail && (() => {
+        const st = STUDENTS.find((x) => x.id === detail.sid);
+        const act = EXTRA[st.id].activities.find((a) => a.id === detail.aid);
+        const item = getDetail(st, act);
+        return (
+          <EvaluationDetail
+            key={`${st.id}:${act.id}`}
+            student={st}
+            item={item}
+            confirmation={confirmed[`${st.id}:${act.id}`]}
+            onConfirm={(note) => confirmItem(st, act, item, note)}
+            onClose={() => setDetail(null)}
+            onZoom={zoomOne}
+            onGoChat={() => { setDetail(null); setTab('chat'); }}
+            onGoRecs={() => { setDetail(null); handleGo('progress#recs', st.id); }}
+          />
+        );
+      })()}
+
+      {sliderData && (
+        <EvidenceSliderModal
+          items={sliderData.items}
+          initialIdx={sliderData.idx}
+          onClose={() => setSliderData(null)}
+        />
+      )}
+
+      {showScaleModal && <ScaleModal onClose={() => setShowScaleModal(false)} />}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
